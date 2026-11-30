@@ -38,6 +38,7 @@ Run these targets with `zmake`:
 - `zmake docs-dev` runs the docs site locally. `zmake docs-build` builds it into `docs/dist/`. Neither target changes `docs/bun.lock`.
 - `zmake ztree` builds `libztree.a` in `../ztree` (set `ZTREE_DIR` for another path). `build`, `test` and `lint` run it first.
 - `zmake self-check` scans the documents and the Go comments of lexiscope with lexiscope and `vocabulary.cue`, then writes `lexiscope-self.sarif` and `lexiscope-self-v22.sarif`. Each finding fails it ([ADR-0009](.okfw/decisions/adr-0009-the-self-check-fails-on-each-finding-with-a-repository-vocabulary--01a1ee772cc7.md)).
+- `zmake leaks` runs `whac scan .` and `whac scan --git .`, with the reviewed false positives in `.whac/allowlist.cue` ([ADR-0014](.okfw/decisions/adr-0014-whac-scans-the-work-tree-and-the-git-history-for-secret-leaks--01a22e2424ef.md)). `zmake check` runs it too.
 - `zmake check` runs lint, test, wiki, docs-style and self-check. It is the default goal. It does not build the docs site.
 
 When an agent runs it, `astro dev` runs in the background. Stop it with `bun --bun astro dev stop` in `docs/`. Do not kill other dev servers on this host.

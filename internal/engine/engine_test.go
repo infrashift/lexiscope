@@ -337,3 +337,20 @@ func TestIdentifiersAreNotWords(t *testing.T) {
 		t.Fatalf("a capital first letter is a word: %q", got)
 	}
 }
+
+func TestTermExceptions(t *testing.T) {
+	dir := t.TempDir()
+	overlay := filepath.Join(dir, "overlay.cue")
+	src := `rules: "STE-100-05": params: exceptions: {"supply chain": true}
+rules: "STE-100-04": params: exceptions: {"will-o'-the-wisp": true}
+`
+	if err := os.WriteFile(overlay, []byte(src), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e := engineFor(t, ruleset.Options{Rulesets: []string{"ste-100", overlay}})
+	got := check(t, e, "x.md", "The Supply Chain stays. Supply the key. The will-o'-the-wisp stays. It will go.\n")
+	want := []string{"1:25 STE-100-05 Supply>give", "1:72 STE-100-04 will"}
+	if !slices.Equal(got, want) {
+		t.Fatalf("findings = %q, want %q", got, want)
+	}
+}

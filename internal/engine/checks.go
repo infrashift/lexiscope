@@ -31,9 +31,9 @@ func (bc *blockCheck) run(c *compiled) []Finding {
 	case "max_words":
 		return bc.maxWords(c, s)
 	case "banned_terms", "possessive_pronouns":
-		return bc.terms(c, matchTerms(s, c.terms), nil)
+		return bc.terms(c, outside(matchTerms(s, c.terms), matchTerms(s, c.phrases)), nil)
 	case "term_substitution":
-		return bc.terms(c, matchTerms(s, c.terms), p.Swap)
+		return bc.terms(c, outside(matchTerms(s, c.terms), matchTerms(s, c.phrases)), p.Swap)
 	case "passive_voice":
 		return bc.terms(c, matchPassive(s, c.terms, c.suffixes, p.Participles, p.Exceptions), nil)
 	case "nominalizations":
@@ -80,6 +80,37 @@ func (bc *blockCheck) terms(c *compiled, ms []match, swap map[string]string) []F
 		out = append(out, f)
 	}
 	return out
+}
+
+// outside returns the matches of ms that no exception phrase of ex contains.
+// An exception phrase keeps each term in it from a finding. The same term in
+// other text stays a finding.
+func outside(ms, ex []match) []match {
+	assert.True(len(ms) <= parser.MaxBlockBytes, "the match count is bounded")
+	assert.True(len(ex) <= parser.MaxBlockBytes, "the exception count is bounded")
+	if len(ex) == 0 {
+		return ms
+	}
+	out := make([]match, 0, len(ms))
+	for _, m := range ms {
+		if !within(m.span, ex) {
+			out = append(out, m)
+		}
+	}
+	assert.True(len(out) <= len(ms), "outside removes matches only")
+	return out
+}
+
+// within reports whether one match of ex contains the span sp.
+func within(sp span, ex []match) bool {
+	assert.True(sp.start <= sp.end, "a span is ordered")
+	assert.True(len(ex) <= parser.MaxBlockBytes, "the exception count is bounded")
+	for _, e := range ex {
+		if e.start <= sp.start && sp.end <= e.end {
+			return true
+		}
+	}
+	return false
 }
 
 // lookupFold returns the value of key in m without case, or "".

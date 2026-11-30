@@ -19,6 +19,7 @@ GOLANGCI_LINT_VERSION := 2.15.0
 VERSION ?= $(shell git describe --tags --match 'v[0-9]*' --dirty 2>/dev/null || echo v0.0.0-dev)
 COMMIT ?= $(shell git rev-parse --short=12 HEAD 2>/dev/null || echo unknown)$(shell git diff --quiet HEAD 2>/dev/null || echo -dirty)
 BUILD_DATE ?= $(shell TZ=UTC git log -1 --format=%cd --date=format-local:%Y-%m-%dT%H:%M:%SZ 2>/dev/null || echo unknown)
+WHAC ?= whac
 VERSION_PKG := github.com/infrashift/lexiscope/internal/version
 LDFLAGS := -X $(VERSION_PKG).Version=$(VERSION) -X $(VERSION_PKG).Commit=$(COMMIT) -X $(VERSION_PKG).BuildDate=$(BUILD_DATE)
 # gofmt walks directories, so it gets the Go directories only, not docs/.
@@ -29,10 +30,15 @@ SELF_CHECK_PATHS := README.md PLAN.md CLAUDE.md docs/src/content/docs .okfw cmd 
 SELF_CHECK_SCAN := bin/lexiscope scan --ruleset ste-100 --ruleset vocabulary.cue --fail-on note \
 	--exclude .okfw/daily --exclude .okfw/ephemeral --exclude index.md --exclude log.md
 
-.PHONY: check ztree build install test lint self-check fmt wiki docs-style docs-dev docs-build
+.PHONY: check ztree build install test lint self-check fmt wiki docs-style docs-dev docs-build leaks
 
 ## check: run every gate (the default goal)
-check: lint test wiki docs-style self-check
+check: lint test wiki docs-style self-check leaks
+
+## leaks: scan the work tree and the whole git history for secret leaks with whac
+leaks:
+	$(WHAC) scan .
+	$(WHAC) scan --git .
 
 ## ztree: build libztree.a in the ztree checkout (cgo links it)
 ztree:
