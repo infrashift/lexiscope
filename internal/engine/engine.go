@@ -45,6 +45,7 @@ type compiled struct {
 	rule     ruleset.Rule
 	terms    []string // tokens, swap keys or auxiliaries, longest first
 	suffixes []string
+	phrases  []string // the exceptions of a term check, longest first
 	re       *regexp.Regexp
 }
 
@@ -66,8 +67,10 @@ func New(rs *ruleset.Ruleset) (*Engine, error) {
 		switch r.Check {
 		case "banned_terms", "possessive_pronouns":
 			c.terms = sortedTerms(r.Params.Tokens)
+			c.phrases = sortedTerms(r.Params.Exceptions)
 		case "term_substitution":
 			c.terms = sortedTerms(boolSet(slices.Collect(maps.Keys(r.Params.Swap))))
+			c.phrases = sortedTerms(r.Params.Exceptions)
 		case "passive_voice":
 			c.terms = sortedTerms(r.Params.Auxiliaries)
 		case "regex_ban":

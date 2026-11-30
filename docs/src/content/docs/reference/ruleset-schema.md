@@ -52,7 +52,7 @@ Scopes: `procedural_sentence`, `descriptive_sentence`, `any_sentence`, `heading`
 | `passive_voice` | `auxiliaries` | `suffixes`, `participles`, `exceptions` |
 | `nominalizations` | `suffixes` | `swap`, `exceptions` |
 | `ambiguous_gerunds` | none | `exceptions` |
-| `possessive_pronouns` | `tokens` | none |
+| `possessive_pronouns` | `tokens` | `exceptions` |
 | `one_instruction_per_sentence` | `verbs` | `joiners` |
 | `regex_ban` | `pattern` | none |
 
@@ -65,5 +65,7 @@ Scopes: `procedural_sentence`, `descriptive_sentence`, `any_sentence`, `heading`
 | `tokens`, `exceptions`, `suffixes`, `auxiliaries`, `participles`, `verbs`, `joiners` | set of terms |
 | `swap` | map from a term to its replacement |
 | `pattern` | regular expression (RE2 syntax) |
+
+For `banned_terms`, `term_substitution` and `possessive_pronouns`, each exception is a phrase. The engine matches a phrase without case and at word boundaries. It removes each term match inside a phrase match. For example, `rules: "STE-100-05": params: exceptions: {"supply chain": true}` keeps the phrase `supply chain` from a finding. The sentence `Supply the key.` still gives a finding. For the word checks, an exception is one word that the check skips.
 
 A word check skips code names, for example `skipFenceOrComment`: a word with a capital letter after its first letter, a digit or an underscore.

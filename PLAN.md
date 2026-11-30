@@ -288,3 +288,11 @@ Issue: [ISSUE-010](.okfw/issues/issue-010-c-sharp-comments--01a1fec6a21f.md)
 
 Result: lexiscope reads C# comments. The text in the summary, parameter and return tags counts. A code block and a comment marker in a string give no finding.
 
+## Phase 11 — Exceptions for the term checks
+
+Issue: [ISSUE-011](.okfw/issues/issue-011-term-checks-ignore-exceptions--01a22e52ec9c.md)
+
+- [x] Read `exceptions` as phrases in `banned_terms`, `term_substitution` and `possessive_pronouns`, and remove each term match inside a phrase
+- [x] Record the decision in ADR-0015, and update the ruleset schema page
+
+Result: a user file keeps a fixed phrase such as `supply chain` from STE-100-05. Each other use of the term is still a finding.
