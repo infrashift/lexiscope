@@ -33,7 +33,7 @@ Rules STE-100-01 to 04 match `scripts/ste-check.py` exactly.
 
 ## Install
 
-The [v0.1.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.1.0) has static Linux binaries:
+The [v0.2.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.2.0) has static Linux binaries:
 
 | File | Platform |
 |---|---|
@@ -52,8 +52,8 @@ The release has no test of the arm64 binary on an arm64 host. Build lexiscope fr
 These commands install the amd64 binary into `~/.local/bin`:
 
 ```sh
-curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.1.0/lexiscope-linux-amd64
-curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.1.0/lexiscope-SHA256SUMS
+curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.2.0/lexiscope-linux-amd64
+curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.2.0/lexiscope-SHA256SUMS
 sha256sum -c --ignore-missing lexiscope-SHA256SUMS
 install -m 755 lexiscope-linux-amd64 ~/.local/bin/lexiscope
 ln -s lexiscope ~/.local/bin/lexis
