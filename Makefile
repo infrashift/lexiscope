@@ -7,6 +7,8 @@ BUN ?= bun
 ZIG ?= zig
 # The ztree checkout. go.mod points its replace directive here (ADR-0002).
 ZTREE_DIR ?= ../ztree
+# The ztree commit that the release task builds (ADR-0016).
+ZTREE_REF ?= HEAD
 GOLANGCI_LINT ?= golangci-lint
 # The install target copies bin/lexiscope into $(PREFIX)/bin, with the alias lexis (ADR-0012).
 PREFIX ?= $(HOME)/.local
@@ -30,7 +32,7 @@ SELF_CHECK_PATHS := README.md PLAN.md CLAUDE.md docs/src/content/docs .okfw cmd 
 SELF_CHECK_SCAN := bin/lexiscope scan --ruleset ste-100 --ruleset vocabulary.cue --fail-on note \
 	--exclude .okfw/daily --exclude .okfw/ephemeral --exclude index.md --exclude log.md
 
-.PHONY: check ztree build install test lint self-check fmt wiki docs-style docs-dev docs-build leaks
+.PHONY: check ztree build install release test lint self-check fmt wiki docs-style docs-dev docs-build leaks
 
 ## check: run every gate (the default goal)
 check: lint test wiki docs-style self-check leaks
@@ -54,6 +56,10 @@ install: build
 	install -d $(PREFIX)/bin
 	install -m 0755 bin/lexiscope $(PREFIX)/bin/lexiscope
 	ln -sf lexiscope $(PREFIX)/bin/lexis
+
+## release: build the static Linux release binaries and their SHA-256 sums into dist/ (set VERSION=vX.Y.Z)
+release:
+	VERSION='$(VERSION)' LDFLAGS='$(LDFLAGS)' ZTREE_DIR='$(ZTREE_DIR)' ZTREE_REF='$(ZTREE_REF)' GO='$(GO)' ZIG='$(ZIG)' sh scripts/release.sh lexiscope
 
 ## test: run the unit tests with the race detector
 test: ztree
