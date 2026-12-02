@@ -33,7 +33,7 @@ Run these targets with `zmake`:
 - `zmake test` runs `go test -race -count=1 ./...`.
 - `zmake build` writes `bin/lexiscope` with the version, the commit and the commit date from git. It also makes the link `bin/lexis`.
 - `zmake install` runs `build`, copies `bin/lexiscope` into `$(PREFIX)/bin` and makes the link `lexis` there (`PREFIX` is `~/.local` by default).
-- `zmake release VERSION=vX.Y.Z` runs `scripts/release.sh`. It writes the static Linux binaries for amd64 and arm64 and `lexiscope-SHA256SUMS` into `dist/`. It does not make the tag or the GitHub release ([ADR-0016](.okfw/decisions/adr-0016-the-release-task-builds-static-linux-binaries-with-zig-cc--01a22ee4b81c.md)).
+- `zmake release VERSION=vX.Y.Z` runs `scripts/release.sh`. It writes the static Linux binaries for amd64 and arm64, `LICENSE`, `THIRD-PARTY-NOTICES` and `lexiscope-SHA256SUMS` into `dist/`. It does not make the tag or the GitHub release ([ADR-0016](.okfw/decisions/adr-0016-the-release-task-builds-static-linux-binaries-with-zig-cc--01a22ee4b81c.md), [ADR-0019](.okfw/decisions/adr-0019-the-release-task-writes-the-license-and-the-third-party-notices--01a235757ef0.md)). `third_party/notices/` holds the notices of the code that lexiscope copies, for example the list of misspellings.
 - `zmake fmt` formats the Go source.
 - `zmake wiki` runs `okfw validate --all` and `okfw validate --okf`.
 - `zmake docs-style` runs `scripts/ste-check.py`.

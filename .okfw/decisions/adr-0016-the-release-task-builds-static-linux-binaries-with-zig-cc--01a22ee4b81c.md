@@ -46,3 +46,6 @@ On the development host, `zig cc` warns about the libstdc++ of the host GCC, and
 - **goreleaser.** Rejected: it adds a tool, and each target still needs a `libztree.a` from Zig.
 - **A GitHub Actions workflow.** Rejected for now: the build needs the ztree checkout next to the repository.
 - **The task also makes the tag and the release.** Rejected: a person must read the output before the release is public.
+
+## Related
+- [ADR-0019](/decisions/adr-0019-the-release-task-writes-the-license-and-the-third-party-notices--01a235757ef0.md) adds `LICENSE` and `THIRD-PARTY-NOTICES` to `dist/`.
