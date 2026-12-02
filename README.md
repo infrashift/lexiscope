@@ -147,3 +147,7 @@ The exit status is 1 when lexiscope finds an error. The status is 0 when it find
 ## Docs site
 
 The workflow `.github/workflows/docs-release.yml` builds the site in `docs/` with Astro Starlight. It deploys the site to GitHub Pages for each push to `main` that changes `docs/`. A pull request only builds the site.
+
+## License
+
+lexiscope uses the Apache License 2.0. `LICENSE` holds the text ([ADR-0018](.okfw/decisions/adr-0018-lexiscope-uses-the-apache-license-2-0--01a234e402f5.md)).
