@@ -57,7 +57,7 @@ install: build
 	install -m 0755 bin/lexiscope $(PREFIX)/bin/lexiscope
 	ln -sf lexiscope $(PREFIX)/bin/lexis
 
-## release: build the static Linux release binaries and their SHA-256 sums into dist/ (set VERSION=vX.Y.Z)
+## release: build the static Linux release binaries, LICENSE, THIRD-PARTY-NOTICES and their SHA-256 sums into dist/ (set VERSION=vX.Y.Z)
 release:
 	VERSION='$(VERSION)' LDFLAGS='$(LDFLAGS)' ZTREE_DIR='$(ZTREE_DIR)' ZTREE_REF='$(ZTREE_REF)' GO='$(GO)' ZIG='$(ZIG)' sh scripts/release.sh lexiscope
 

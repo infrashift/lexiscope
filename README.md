@@ -48,7 +48,9 @@ The [v0.3.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.3.0
 |---|---|
 | `lexiscope-linux-amd64` | Linux on x86-64 |
 | `lexiscope-linux-arm64` | Linux on ARM64 |
-| `lexiscope-SHA256SUMS` | The SHA-256 sums of the binaries |
+| `LICENSE` | The Apache License 2.0 |
+| `THIRD-PARTY-NOTICES` | The licenses and the copyright notices of the code in the binaries |
+| `lexiscope-SHA256SUMS` | The SHA-256 sums of the files above |
 
 The release has no test of the arm64 binary on an arm64 host. Build lexiscope from source for other platforms.
 
@@ -143,7 +145,7 @@ The exit status is 1 when lexiscope finds an error. The status is 0 when it find
 | `zmake self-check` | Scan this repository with lexiscope |
 | `zmake docs-dev` | Run the docs site locally |
 | `zmake docs-build` | Build the docs site into `docs/dist/` |
-| `zmake release VERSION=vX.Y.Z` | Build the static Linux binaries of a release into `dist/` |
+| `zmake release VERSION=vX.Y.Z` | Build the static Linux binaries, the license and the notices of a release into `dist/` |
 
 `PLAN.md` holds the phases of the project. The [work loop](https://infrashift.github.io/lexiscope/project/contributing/) page on the docs site tells more.
 
@@ -159,6 +161,7 @@ The exit status is 1 when lexiscope finds an error. The status is 0 when it find
 | `docs/` | The Astro Starlight docs site |
 | `.okfw/` | The project wiki: architecture, decisions, specs and issues |
 | `scripts/` | `ste-check.py` and `nasa-lint.py`, the reference lint scripts, and `release.sh`, the release script |
+| `third_party/notices/` | The notices of the code that lexiscope copies, for the release |
 
 ## Docs site
 

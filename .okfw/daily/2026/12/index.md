@@ -5,4 +5,5 @@
 ## Concepts
 
 * [2026-12-01 Tuesday](2026-12-01-tuesday--01a22ee6b000.md)
+* [2026-12-02 Wednesday](2026-12-02-wednesday--01a2340d0c00.md)
 
