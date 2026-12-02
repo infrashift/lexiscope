@@ -1,6 +1,6 @@
 # lexiscope
 
-lexiscope is a documentation linter in Go. It checks Markdown files and source code comments against rulesets in CUE. The first ruleset is `ste-100`, a subset of ASD-STE100 (Simplified Technical English). lexiscope writes text, JSON and SARIF reports.
+lexiscope is a documentation linter in Go. It checks Markdown files and source code comments against rulesets in CUE. The first ruleset is `ste-100`, a subset of ASD-STE100 (Simplified Technical English). The `spelling` ruleset finds common misspellings. lexiscope writes text, JSON and SARIF reports.
 
 `lexis` is a short alias of `lexiscope`.
 
@@ -9,6 +9,7 @@ Documentation: <https://infrashift.github.io/lexiscope/>
 ## Features
 
 - **Rules in CUE.** Each ruleset is a CUE file. A user file can add a rule, turn off a rule or change a limit.
+- **Spelling.** The `spelling` ruleset reports 4,096 common misspellings from a CUE list, with the correct word for each.
 - **Prose and comments.** lexiscope reads Markdown files. It also reads the comments of Go, Zig, Python, C, C++, Rust and C# files with [ztree](https://github.com/infrashift/ztree).
 - **SARIF output.** lexiscope writes SARIF 2.1.0 and 2.2 reports for code scanning tools. It also writes text and JSON.
 - **Strict code rules.** The Go source follows the NASA Power of 10 rules. The documentation follows ASD-STE100.
@@ -31,9 +32,17 @@ Documentation: <https://infrashift.github.io/lexiscope/>
 
 Rules STE-100-01 to 04 match `scripts/ste-check.py` exactly.
 
+## The spelling rule
+
+| ID | Severity | Rule |
+|---|---|---|
+| SPELL-01 | warning | Spell each word correctly: a word of the misspellings list gives a finding with its correct word. |
+
+A scan runs SPELL-01 only with `--ruleset spelling`, for example `lexiscope scan -r ste-100 -r spelling docs/`. The list comes from the [typos](https://github.com/crate-ci/typos) project (MIT or Apache-2.0).
+
 ## Install
 
-The [v0.2.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.2.0) has static Linux binaries:
+The [v0.3.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.3.0) has static Linux binaries:
 
 | File | Platform |
 |---|---|
@@ -52,8 +61,8 @@ The release has no test of the arm64 binary on an arm64 host. Build lexiscope fr
 These commands install the amd64 binary into `~/.local/bin`:
 
 ```sh
-curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.2.0/lexiscope-linux-amd64
-curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.2.0/lexiscope-SHA256SUMS
+curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.3.0/lexiscope-linux-amd64
+curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.3.0/lexiscope-SHA256SUMS
 sha256sum -c --ignore-missing lexiscope-SHA256SUMS
 install -m 755 lexiscope-linux-amd64 ~/.local/bin/lexiscope
 ln -s lexiscope ~/.local/bin/lexis
@@ -106,6 +115,12 @@ Turn off a rule, or change a limit:
 lexiscope scan --omit-rule STE-100-07 --set STE-100-01.max_words=18 .
 ```
 
+Check the spelling too:
+
+```sh
+lexiscope scan -r ste-100 -r spelling docs/
+```
+
 Show the active rules:
 
 ```sh
@@ -128,6 +143,7 @@ The exit status is 1 when lexiscope finds an error. The status is 0 when it find
 | `zmake self-check` | Scan this repository with lexiscope |
 | `zmake docs-dev` | Run the docs site locally |
 | `zmake docs-build` | Build the docs site into `docs/dist/` |
+| `zmake release VERSION=vX.Y.Z` | Build the static Linux binaries of a release into `dist/` |
 
 `PLAN.md` holds the phases of the project. The [work loop](https://infrashift.github.io/lexiscope/project/contributing/) page on the docs site tells more.
 
@@ -138,11 +154,16 @@ The exit status is 1 when lexiscope finds an error. The status is 0 when it find
 | `cmd/lexiscope/` | The entry point |
 | `internal/` | The CLI, the parser, the engine, the rulesets and the reports |
 | `rules/ste100/` | The CUE source of the `ste-100` ruleset |
+| `rules/spelling/` | The CUE source of the `spelling` ruleset and its list of misspellings |
 | `vocabulary.cue` | The technical terms of this repository for the self-check |
 | `docs/` | The Astro Starlight docs site |
 | `.okfw/` | The project wiki: architecture, decisions, specs and issues |
-| `scripts/` | `ste-check.py` and `nasa-lint.py`, the reference lint scripts |
+| `scripts/` | `ste-check.py` and `nasa-lint.py`, the reference lint scripts, and `release.sh`, the release script |
 
 ## Docs site
 
 The workflow `.github/workflows/docs-release.yml` builds the site in `docs/` with Astro Starlight. It deploys the site to GitHub Pages for each push to `main` that changes `docs/`. A pull request only builds the site.
+
+## License
+
+lexiscope uses the Apache License 2.0. `LICENSE` holds the text ([ADR-0018](.okfw/decisions/adr-0018-lexiscope-uses-the-apache-license-2-0--01a234e402f5.md)).

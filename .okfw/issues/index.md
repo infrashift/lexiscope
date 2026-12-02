@@ -15,4 +15,6 @@
 * [ISSUE-009: The tool is lexiscope](issue-009-the-tool-is-lexiscope--01a1f543cb30.md) - The tool gets the official name lexiscope, and lexis stays as a short alias.
 * [ISSUE-010: C# comments](issue-010-c-sharp-comments--01a1fec6a21f.md) - lexiscope does not read the comments of C# files, and it skips the prose in the XML doc tags of a C# doc comment.
 * [ISSUE-011: Term checks ignore exceptions](issue-011-term-checks-ignore-exceptions--01a22e52ec9c.md) - The term checks banned_terms and term_substitution ignore the exceptions parameter, so a user file cannot keep a phrase such as supply chain from a finding.
+* [ISSUE-012: Find misspellings with a spelling ruleset](issue-012-find-misspellings-with-a-spelling-ruleset--01a234e0fb36.md) - lexiscope has no spell check, so a misspelling in a document or a comment gives no finding; a spelling ruleset with a CUE word list adds one.
+* [ISSUE-013: The release task writes no license and no third-party notices](issue-013-the-release-task-writes-no-license-and-no-third-party-notices--01a234fe476f.md) - zmake release writes the binaries and the checksums into dist/ without LICENSE and without the notices of the MIT, BSD and Apache code that each binary links.
 

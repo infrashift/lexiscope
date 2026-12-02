@@ -31,8 +31,9 @@ lexiscope is a documentation linter in Go. It checks Markdown files and source c
 | `internal/version` | The version, commit and build date, and the SARIF versions. | 2 |
 | `internal/ruleset` | The CUE schema (`schema.cue`), the loader, the sources and the CLI changes. `lexiscope rules list` and `lexiscope rules inspect` print its result. | 3 |
 | `rules/ste100` | The CUE source of the `ste-100` ruleset, embedded in the binary. | 3 |
+| `rules/spelling` | The CUE source of the `spelling` ruleset: SPELL-01 and the list of misspellings, embedded in the binary ([ADR-0017](/decisions/adr-0017-a-spelling-ruleset-finds-misspellings-from-a-word-list-in-cue--01a234e0cfa6.md)). | 12 |
 | `internal/parser` | The Markdown extractor (the line rules of the oracle) and the comment extractor (ztree). Each block keeps the source offset of each byte. | 4 |
-| `internal/engine` | The sentence split, the word count, the term matcher, the nine checks, the file walk and the parity test. | 4 |
+| `internal/engine` | The sentence split, the word count, the term matcher, the ten checks, the file walk and the parity test. The `misspellings` check looks up each word in a map. | 4, 12 |
 | `internal/report` | The text and JSON reports (Phase 4), and the SARIF 2.1.0 and 2.2 reports (Phase 5). | 4, 5 |
 
 ## Boundaries

@@ -20,6 +20,7 @@ sidebar:
 | 9 | The tool is `lexiscope`, with the short alias `lexis` | done |
 | 10 | C# comments and the text of XML doc tags | done |
 | 11 | Exception phrases for the term checks | done |
+| 12 | The `spelling` ruleset: SPELL-01 and a CUE list of misspellings | done |
 
 ## Releases
 
@@ -27,3 +28,4 @@ sidebar:
 |---|---|---|
 | [v0.1.0](https://github.com/infrashift/lexiscope/releases/tag/v0.1.0) | 2026-11-21 | Phases 1 to 10. Static Linux binaries for amd64 and arm64. |
 | [v0.2.0](https://github.com/infrashift/lexiscope/releases/tag/v0.2.0) | 2026-11-30 | Phase 11: the term checks read exception phrases. The build scans for secret leaks with whac. Static Linux binaries for amd64 and arm64. |
+| [v0.3.0](https://github.com/infrashift/lexiscope/releases/tag/v0.3.0) | 2026-12-01 | Phase 12: the `spelling` ruleset. lexiscope and ztree use the Apache License 2.0. Static Linux binaries for amd64 and arm64. |

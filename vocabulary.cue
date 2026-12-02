@@ -28,6 +28,8 @@ vocabulary: {
 	nominalization: true // the nominalizations check
 	replacement:    true // the replacement text of a finding
 	marketing:      true // the marketing words check
+	spelling:       true // the spelling ruleset
+	misspelling:    true // an entry of the misspellings list
 
 	// Text processing, the CLI and SARIF.
 	folding:    true // case folding

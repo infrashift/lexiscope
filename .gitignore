@@ -1,5 +1,9 @@
 # Go build output and reports
 bin/
+# Release binaries of the release task
+/dist/
+# The work directory of the release task
+/.release/
 *.sarif
 __pycache__/
 

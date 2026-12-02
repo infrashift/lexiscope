@@ -1,7 +1,7 @@
 # CLAUDE.md — lexiscope
 
 ## Purpose (WHY)
-lexiscope is a documentation linter in Go. It checks Markdown files and source code comments against rulesets in CUE. The first ruleset is `ste-100`, a subset of ASD-STE100. lexiscope writes SARIF, text and JSON reports. `PLAN.md` holds the phases.
+lexiscope is a documentation linter in Go. It checks Markdown files and source code comments against rulesets in CUE. The first ruleset is `ste-100`, a subset of ASD-STE100. The `spelling` ruleset finds common misspellings. lexiscope writes SARIF, text and JSON reports. `PLAN.md` holds the phases.
 
 `lexiscope` is the official name. `lexis` is a short alias: a symbolic link to `lexiscope` ([ADR-0012](.okfw/decisions/adr-0012-the-tool-is-lexiscope-with-lexis-as-a-short-alias--01a1f543cb28.md)). Use `lexiscope` in new text. ADRs, closed issues and daily notes keep the old name as records.
 
@@ -19,10 +19,11 @@ lexiscope is a documentation linter in Go. It checks Markdown files and source c
 - `internal/` holds the packages. `internal/parser` and `internal/engine` copy the oracle for the core rules: read the [Known differences from ste-check](.okfw/specs/known-differences-from-ste-check--01a1ee352a3c.md) spec before you change them. The [architecture overview](.okfw/architecture/lexiscope-architecture-overview--01a1ed42b85f.md) lists them.
 - `vocabulary.cue` holds the technical terms of this repository for the self-check. Add a term only when it names a concept of the project, a tool or a standard. Rewrite other text. Put a code name in a comment in backticks.
 - `rules/ste100/` holds the CUE source of the `ste-100` ruleset. `internal/ruleset/schema.cue` is the schema. Run `bin/lexiscope rules inspect ste-100` to see the resolved ruleset.
+- `rules/spelling/` holds the `spelling` ruleset: SPELL-01 in `spelling.cue` and the list in `misspellings.cue` ([ADR-0017](.okfw/decisions/adr-0017-a-spelling-ruleset-finds-misspellings-from-a-word-list-in-cue--01a234e0cfa6.md)). Keep the keys in alphabetical order. The list has 4,096 entries or fewer.
 - In CUE, write each value that a user can change as a default (`*value | type`). Write each list of terms as a struct of `true` values.
 - `docs/` holds the docs site. `docs/go.mod` keeps it out of the Go module. Do not delete that file.
 - `.github/workflows/docs-release.yml` builds the docs site and deploys it to GitHub Pages.
-- `scripts/` holds the lint scripts from zmake: `nasa-lint.py` (Power of 10) and `ste-check.py` (ASD-STE100, the oracle). Do not change them.
+- `scripts/` holds the lint scripts from zmake: `nasa-lint.py` (Power of 10) and `ste-check.py` (ASD-STE100, the oracle). Do not change them. `scripts/release.sh` is the release script. semscope keeps the same copy.
 
 ## Verification & Workflow Commands (HOW)
 `ZMakefile` (zmake, with `@name:` tasks) and `Makefile` (GNU Make) have the same targets. Change both files together.
@@ -32,12 +33,13 @@ Run these targets with `zmake`:
 - `zmake test` runs `go test -race -count=1 ./...`.
 - `zmake build` writes `bin/lexiscope` with the version, the commit and the commit date from git. It also makes the link `bin/lexis`.
 - `zmake install` runs `build`, copies `bin/lexiscope` into `$(PREFIX)/bin` and makes the link `lexis` there (`PREFIX` is `~/.local` by default).
+- `zmake release VERSION=vX.Y.Z` runs `scripts/release.sh`. It writes the static Linux binaries for amd64 and arm64 and `lexiscope-SHA256SUMS` into `dist/`. It does not make the tag or the GitHub release ([ADR-0016](.okfw/decisions/adr-0016-the-release-task-builds-static-linux-binaries-with-zig-cc--01a22ee4b81c.md)).
 - `zmake fmt` formats the Go source.
 - `zmake wiki` runs `okfw validate --all` and `okfw validate --okf`.
 - `zmake docs-style` runs `scripts/ste-check.py`.
 - `zmake docs-dev` runs the docs site locally. `zmake docs-build` builds it into `docs/dist/`. Neither target changes `docs/bun.lock`.
 - `zmake ztree` builds `libztree.a` in `../ztree` (set `ZTREE_DIR` for another path). `build`, `test` and `lint` run it first.
-- `zmake self-check` scans the documents and the Go comments of lexiscope with lexiscope and `vocabulary.cue`, then writes `lexiscope-self.sarif` and `lexiscope-self-v22.sarif`. Each finding fails it ([ADR-0009](.okfw/decisions/adr-0009-the-self-check-fails-on-each-finding-with-a-repository-vocabulary--01a1ee772cc7.md)).
+- `zmake self-check` scans the documents and the Go comments of lexiscope with the `ste-100` and `spelling` rulesets and `vocabulary.cue`, then writes `lexiscope-self.sarif` and `lexiscope-self-v22.sarif`. Each finding fails it ([ADR-0009](.okfw/decisions/adr-0009-the-self-check-fails-on-each-finding-with-a-repository-vocabulary--01a1ee772cc7.md)).
 - `zmake leaks` runs `whac scan .` and `whac scan --git .`, with the reviewed false positives in `.whac/allowlist.cue` ([ADR-0014](.okfw/decisions/adr-0014-whac-scans-the-work-tree-and-the-git-history-for-secret-leaks--01a22e2424ef.md)). `zmake check` runs it too.
 - `zmake check` runs lint, test, wiki, docs-style and self-check. It is the default goal. It does not build the docs site.
 

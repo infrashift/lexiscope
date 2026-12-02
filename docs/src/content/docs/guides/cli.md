@@ -67,4 +67,4 @@ bin/lexiscope scan --omit-rule STE-100-07,STE-100-08 .
 bin/lexiscope rules list --omit-rule STE-100-07 --set STE-100-01.max_words=18
 ```
 
-`lexiscope rules inspect ste-100` shows each parameter, the lexicon and the vocabulary.
+`lexiscope rules inspect ste-100` shows each parameter, the lexicon and the vocabulary. `lexiscope rules inspect spelling` shows SPELL-01 and the misspellings list.

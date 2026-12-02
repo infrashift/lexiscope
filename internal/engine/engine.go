@@ -53,6 +53,7 @@ type compiled struct {
 type Engine struct {
 	rules        []compiled
 	vocabulary   map[string]bool
+	misspellings map[string]string // lower-case keys, as the schema requires
 	stepNumbered bool
 	stepBullet   bool
 }
@@ -61,7 +62,8 @@ type Engine struct {
 func New(rs *ruleset.Ruleset) (*Engine, error) {
 	assert.True(rs != nil, "the ruleset exists")
 	assert.True(len(rs.Rules) <= ruleset.MaxRules, "the rule count is bounded")
-	e := &Engine{vocabulary: lowerSet(rs.Vocabulary)}
+	assert.True(len(rs.Misspellings) <= ruleset.MaxTerms, "the misspellings are bounded")
+	e := &Engine{vocabulary: lowerSet(rs.Vocabulary), misspellings: rs.Misspellings}
 	for _, r := range rs.Active() {
 		c := compiled{rule: r, suffixes: sortedTerms(r.Params.Suffixes)}
 		switch r.Check {
@@ -70,6 +72,8 @@ func New(rs *ruleset.Ruleset) (*Engine, error) {
 			c.phrases = sortedTerms(r.Params.Exceptions)
 		case "term_substitution":
 			c.terms = sortedTerms(boolSet(slices.Collect(maps.Keys(r.Params.Swap))))
+			c.phrases = sortedTerms(r.Params.Exceptions)
+		case "misspellings":
 			c.phrases = sortedTerms(r.Params.Exceptions)
 		case "passive_voice":
 			c.terms = sortedTerms(r.Params.Auxiliaries)
@@ -118,7 +122,7 @@ func (e *Engine) Check(path string, src []byte) ([]Finding, error) {
 		if len(b.Text.B) == 0 {
 			continue
 		}
-		bc := &blockCheck{path: path, lines: lines, block: b, vocabulary: e.vocabulary}
+		bc := &blockCheck{path: path, lines: lines, block: b, vocabulary: e.vocabulary, misspellings: e.misspellings}
 		for k := range e.rules {
 			if e.applies(&e.rules[k].rule, &b) {
 				out = append(out, bc.run(&e.rules[k])...)

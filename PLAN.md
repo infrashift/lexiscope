@@ -7,7 +7,7 @@ Work on one phase at a time. Inside a phase, work on one task at a time. Each ph
 Loop: do one task, run `zmake check`, and repeat until it reports zero errors and zero warnings. Then go to the next task. At the end of a phase, update the wiki and the docs site, then make one git commit. Do not push.
 
 - Architecture: [lexiscope architecture overview](.okfw/architecture/lexiscope-architecture-overview--01a1ed42b85f.md)
-- Decisions: [ADR-0001](.okfw/decisions/adr-0001-adopt-an-okf-wiki-okfw-for-project-knowledge--01a1ed42b864.md) · [ADR-0002](.okfw/decisions/adr-0002-go-1-26-a-small-set-of-dependencies-and-comments-from-ztree-through-cgo--01a1ed42b868.md) · [ADR-0003](.okfw/decisions/adr-0003-adapt-the-nasa-power-of-10-rules-to-go--01a1ed42b86d.md) · [ADR-0004](.okfw/decisions/adr-0004-cue-rulesets-and-one-lexicon-as-the-source-of-the-substitution-rules--01a1ed42b872.md) · [ADR-0005](.okfw/decisions/adr-0005-the-ste-100-rule-ids-with-a-core-group-that-matches-the-oracle-and-an-extended-group--01a1ed42b876.md) · [ADR-0006](.okfw/decisions/adr-0006-sarif-2-1-0-and-2-2-reports-with-go-sarif-v3--01a1ed42b87b.md) · [ADR-0007](.okfw/decisions/adr-0007-document-lexis-with-astro-starlight-on-github-pages--01a1ed42b880.md) · [ADR-0008](.okfw/decisions/adr-0008-cli-exit-statuses-output-errors-and-commands-of-later-phases--01a1ee1490ca.md) · [ADR-0009](.okfw/decisions/adr-0009-the-self-check-fails-on-each-finding-with-a-repository-vocabulary--01a1ee772cc7.md) · [ADR-0010](.okfw/decisions/adr-0010-a-ztree-error-fails-the-scan--01a1f4789ef0.md) · [ADR-0011](.okfw/decisions/adr-0011-semscope-checks-the-power-of-10-rules-in-the-lint-task--01a1f5140d5e.md) · [ADR-0012](.okfw/decisions/adr-0012-the-tool-is-lexiscope-with-lexis-as-a-short-alias--01a1f543cb28.md) · [ADR-0013](.okfw/decisions/adr-0013-lexiscope-checks-the-text-in-the-xml-doc-tags-of-c-sharp--01a1fec6a230.md)
+- Decisions: [ADR-0001](.okfw/decisions/adr-0001-adopt-an-okf-wiki-okfw-for-project-knowledge--01a1ed42b864.md) · [ADR-0002](.okfw/decisions/adr-0002-go-1-26-a-small-set-of-dependencies-and-comments-from-ztree-through-cgo--01a1ed42b868.md) · [ADR-0003](.okfw/decisions/adr-0003-adapt-the-nasa-power-of-10-rules-to-go--01a1ed42b86d.md) · [ADR-0004](.okfw/decisions/adr-0004-cue-rulesets-and-one-lexicon-as-the-source-of-the-substitution-rules--01a1ed42b872.md) · [ADR-0005](.okfw/decisions/adr-0005-the-ste-100-rule-ids-with-a-core-group-that-matches-the-oracle-and-an-extended-group--01a1ed42b876.md) · [ADR-0006](.okfw/decisions/adr-0006-sarif-2-1-0-and-2-2-reports-with-go-sarif-v3--01a1ed42b87b.md) · [ADR-0007](.okfw/decisions/adr-0007-document-lexis-with-astro-starlight-on-github-pages--01a1ed42b880.md) · [ADR-0008](.okfw/decisions/adr-0008-cli-exit-statuses-output-errors-and-commands-of-later-phases--01a1ee1490ca.md) · [ADR-0009](.okfw/decisions/adr-0009-the-self-check-fails-on-each-finding-with-a-repository-vocabulary--01a1ee772cc7.md) · [ADR-0010](.okfw/decisions/adr-0010-a-ztree-error-fails-the-scan--01a1f4789ef0.md) · [ADR-0011](.okfw/decisions/adr-0011-semscope-checks-the-power-of-10-rules-in-the-lint-task--01a1f5140d5e.md) · [ADR-0012](.okfw/decisions/adr-0012-the-tool-is-lexiscope-with-lexis-as-a-short-alias--01a1f543cb28.md) · [ADR-0013](.okfw/decisions/adr-0013-lexiscope-checks-the-text-in-the-xml-doc-tags-of-c-sharp--01a1fec6a230.md) · [ADR-0014](.okfw/decisions/adr-0014-whac-scans-the-work-tree-and-the-git-history-for-secret-leaks--01a22e2424ef.md) · [ADR-0015](.okfw/decisions/adr-0015-an-exception-phrase-keeps-a-term-check-from-a-finding--01a22e52eca7.md) · [ADR-0016](.okfw/decisions/adr-0016-the-release-task-builds-static-linux-binaries-with-zig-cc--01a22ee4b81c.md) · [ADR-0017](.okfw/decisions/adr-0017-a-spelling-ruleset-finds-misspellings-from-a-word-list-in-cue--01a234e0cfa6.md) · [ADR-0018](.okfw/decisions/adr-0018-lexiscope-uses-the-apache-license-2-0--01a234e402f5.md)
 - Guides: [Development workflow](.okfw/development-workflow--01a1ed42b859.md) · [Wiki conventions](.okfw/wiki-conventions--01a1ed42b854.md)
 
 ## Rules
@@ -24,7 +24,7 @@ Loop: do one task, run `zmake check`, and repeat until it reports zero errors an
 | Static analysis | `golangci-lint run` (v2, pinned version) | 2 |
 | Wiki | `okfw validate --all --okf` | 1 |
 | Writing style | `scripts/ste-check.py` | 1 |
-| Self-check | `lexiscope scan --ruleset ste-100 --ruleset vocabulary.cue --fail-on note` | 4, zero results from 5 |
+| Self-check | `lexiscope scan --ruleset ste-100 --ruleset spelling --ruleset vocabulary.cue --fail-on note` | 4, zero results from 5, `spelling` from 12 |
 
 The gate does not build the docs site, so the Go checks do not need bun. `zmake docs-build` builds the site, and the Pages workflow builds it for each pull request.
 
@@ -296,3 +296,18 @@ Issue: [ISSUE-011](.okfw/issues/issue-011-term-checks-ignore-exceptions--01a22e5
 - [x] Record the decision in ADR-0015, and update the ruleset schema page
 
 Result: a user file keeps a fixed phrase such as `supply chain` from STE-100-05. Each other use of the term is still a finding.
+
+## Phase 12 — The spelling ruleset
+
+Issue: [ISSUE-012](.okfw/issues/issue-012-find-misspellings-with-a-spelling-ruleset--01a234e0fb36.md) · Decision: [ADR-0017](.okfw/decisions/adr-0017-a-spelling-ruleset-finds-misspellings-from-a-word-list-in-cue--01a234e0cfa6.md)
+
+- [x] Select a misspelling list with a license that fits Apache-2.0 ([ADR-0018](.okfw/decisions/adr-0018-lexiscope-uses-the-apache-license-2-0--01a234e402f5.md)): the list of the typos project
+- [x] Add the field `misspellings` to `internal/ruleset/schema.cue`, with the key pattern and the conflict check
+- [x] Set the ruleset name from the sources when the load gives no concrete `name`
+- [x] Add the check `misspellings` to `internal/engine`: one map lookup for each word, code names skipped, `exceptions` read
+- [x] Add `rules/spelling/` with `spelling.cue`, `misspellings.cue` and the embed, and add `spelling` to `ruleset.Builtins`
+- [x] Import 4,096 entries or fewer, and add the test for `MaxMisspellings`
+- [x] Add `--ruleset spelling` to the self-check in `ZMakefile` and `Makefile`, and fix each misspelling in the repository
+- [x] Add the `spelling` ruleset to the rules page and `misspellings` to the ruleset schema page
+
+Result: `lexiscope scan -r ste-100 -r spelling` reports each misspelling of the list with its correct word, in the same report as the style findings.

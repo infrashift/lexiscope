@@ -31,7 +31,7 @@ func newRulesCmd() *cobra.Command {
 	lf.register(list.Flags())
 	inspect := &cobra.Command{
 		Use:   "inspect <ruleset>",
-		Short: "Show each rule, its parameters, the lexicon and the vocabulary of a ruleset",
+		Short: "Show each rule, its parameters, the lexicon, the vocabulary and the misspellings of a ruleset",
 		Args:  cobra.ExactArgs(1),
 		RunE:  runRulesInspect, // nasa-lint: allow(R9) cobra calls the command through RunE.
 	}
@@ -99,7 +99,11 @@ func runRulesInspect(cmd *cobra.Command, args []string) error {
 		return err
 	}
 	out := output.New(cmd.OutOrStdout())
-	out.Printf("ruleset %s: %s\n", rs.Name, rs.Description)
+	if rs.Description == "" {
+		out.Printf("ruleset %s\n", rs.Name)
+	} else {
+		out.Printf("ruleset %s: %s\n", rs.Name, rs.Description)
+	}
 	for _, r := range rs.Sorted() {
 		out.Printf("\n%s (%s, %s)\n  title:   %s\n  scope:   %s\n  check:   %s\n  message: %s\n",
 			r.ID, r.Severity, status(r), r.Title, r.Scope, r.Check, r.Message)
@@ -108,7 +112,19 @@ func runRulesInspect(cmd *cobra.Command, args []string) error {
 		}
 	}
 	writeLexicon(out, rs)
+	writeMisspellings(out, rs)
 	return out.Err()
+}
+
+// writeMisspellings writes each misspelling and its correct word in sorted
+// order.
+func writeMisspellings(out *output.Writer, rs *ruleset.Ruleset) {
+	assert.True(out != nil, "the writer exists")
+	assert.True(len(rs.Misspellings) <= ruleset.MaxTerms, "the list is bounded")
+	out.Printf("\nmisspellings: %d entries\n", len(rs.Misspellings))
+	for _, m := range slices.Sorted(maps.Keys(rs.Misspellings)) {
+		out.Printf("  %s -> %s\n", m, rs.Misspellings[m])
+	}
 }
 
 // writeLexicon writes the lexicon and the vocabulary in sorted order.

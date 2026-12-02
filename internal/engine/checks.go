@@ -4,6 +4,7 @@ import (
 	"strconv"
 	"strings"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/infrashift/lexiscope/internal/assert"
 	"github.com/infrashift/lexiscope/internal/parser"
@@ -15,10 +16,11 @@ const minGerund = 5
 
 // blockCheck runs the rules on one block.
 type blockCheck struct {
-	path       string
-	lines      *parser.Lines
-	block      parser.Block
-	vocabulary map[string]bool
+	path         string
+	lines        *parser.Lines
+	block        parser.Block
+	vocabulary   map[string]bool
+	misspellings map[string]string
 }
 
 // run dispatches on the check of the rule.
@@ -44,6 +46,8 @@ func (bc *blockCheck) run(c *compiled) []Finding {
 		return bc.instructions(c, s)
 	case "regex_ban":
 		return bc.regex(c, s)
+	case "misspellings":
+		return bc.terms(c, outside(bc.misspelled(s), matchTerms(s, c.phrases)), nil)
 	}
 	assert.True(false, "the schema allows each check above only")
 	return nil
@@ -68,13 +72,16 @@ func (bc *blockCheck) maxWords(c *compiled, s string) []Finding {
 }
 
 // terms turns matches into findings. With swap, each finding names the
-// replacement of its term.
+// replacement of its term. A misspelling names its correct word.
 func (bc *blockCheck) terms(c *compiled, ms []match, swap map[string]string) []Finding {
 	assert.True(c != nil, "the rule exists")
 	assert.True(len(ms) <= parser.MaxBlockBytes, "the match count is bounded")
 	out := make([]Finding, 0, len(ms))
 	for _, m := range ms {
 		repl := lookupFold(swap, m.term)
+		if c.rule.Check == "misspellings" {
+			repl = sameCase(m.text, bc.misspellings[m.term])
+		}
 		f := bc.finding(c, m.span, m.text, m.text, map[string]string{"{term}": m.text, "{replacement}": repl})
 		f.Replacement = repl
 		out = append(out, f)
@@ -196,6 +203,39 @@ func (bc *blockCheck) wordMatches(s string, suffixes []string, swap map[string]s
 		}
 	}
 	return out
+}
+
+// misspelled finds each word of s that the misspellings list holds. It
+// looks up the lower-case word in a map, so the time does not grow with the
+// list (ADR-0017). It skips code names.
+func (bc *blockCheck) misspelled(s string) []match {
+	assert.True(len(s) <= parser.MaxBlockBytes, "a block is bounded")
+	assert.True(len(bc.misspellings) <= 1<<16, "the list is bounded")
+	if len(bc.misspellings) == 0 {
+		return nil
+	}
+	var out []match
+	for _, sp := range words(s) {
+		w := s[sp.start:sp.end]
+		lw := strings.ToLower(w)
+		if _, ok := bc.misspellings[lw]; ok && !identifier(w) {
+			out = append(out, match{span: sp, text: w, term: lw})
+		}
+	}
+	return out
+}
+
+// sameCase gives repl a capital first letter when word has one, so
+// `Recieve` gives `Receive`.
+func sameCase(word, repl string) string {
+	assert.True(word != "", "a word is not empty")
+	assert.True(len(repl) < 1<<16, "a replacement is bounded")
+	r, size := utf8.DecodeRuneInString(word)
+	if repl == "" || !unicode.IsUpper(r) || size == 0 {
+		return repl
+	}
+	first, n := utf8.DecodeRuneInString(repl)
+	return string(unicode.ToUpper(first)) + repl[n:]
 }
 
 // identifier reports whether a word looks like a code name: a capital

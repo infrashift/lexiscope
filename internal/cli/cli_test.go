@@ -249,6 +249,11 @@ func TestRulesInspect(t *testing.T) {
 			t.Errorf("output has no %q", want)
 		}
 	}
+	code, out, errOut = runLexis(t, "rules", "inspect", "spelling")
+	if code != ExitOK || errOut != "" || !strings.HasPrefix(out, "ruleset spelling\n") ||
+		!strings.Contains(out, "\nSPELL-01 (warning, active)\n") || !strings.Contains(out, "\n  recieve -> receive\n") {
+		t.Fatalf("rules inspect spelling = %d, %q, %q", code, errOut, out[:min(len(out), 400)])
+	}
 	code, _, errOut = runLexis(t, "rules", "inspect", "no-such-ruleset")
 	if code != ExitFailure || !strings.Contains(errOut, "not a built-in ruleset") {
 		t.Fatalf("unknown ruleset = %d, %q", code, errOut)

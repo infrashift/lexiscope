@@ -61,7 +61,7 @@ func newRoot(stdout, stderr io.Writer) *cobra.Command {
 		Use:   "lexiscope",
 		Short: "Check documentation and code comments against CUE rulesets",
 		Long: "lexiscope checks Markdown files and the comments of source files against rulesets in CUE.\n" +
-			"The built-in ruleset is ste-100, a subset of ASD-STE100.\n" +
+			"The built-in rulesets are ste-100, a subset of ASD-STE100, and spelling, a list of common misspellings.\n" +
 			"lexis is a short alias of lexiscope.",
 		Version:       version.Get().Details(),
 		SilenceErrors: true,

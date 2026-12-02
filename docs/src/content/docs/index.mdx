@@ -16,15 +16,15 @@ hero:
 
 import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
 
-<Aside type="tip" title="lexiscope v0.2.0">
-The [v0.2.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.2.0) has static Linux binaries for amd64 and arm64.
+<Aside type="tip" title="lexiscope v0.3.0">
+The [v0.3.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.3.0) adds the `spelling` ruleset. It has static Linux binaries for amd64 and arm64.
 The [install steps](start-here/getting-started/) tell how to install them.
 </Aside>
 
 <CardGrid>
 	<Card title="Rules in CUE" icon="setting">
 		Each ruleset is a CUE file. A user file can add a rule, turn off a rule or change a limit.
-		One lexicon holds the approved term for each concept.
+		One lexicon holds the approved term for each concept. The `spelling` ruleset holds a CUE list of common misspellings.
 	</Card>
 	<Card title="Prose and comments" icon="document">
 		lexiscope reads Markdown files. It also reads the comments of Go, Zig, Python, C, C++, Rust and C# files with ztree.
