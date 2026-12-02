@@ -89,8 +89,22 @@ func build(root string, rs *ruleset.Ruleset, findings []engine.Finding) (*v210.R
 		if rule.Check == "term_substitution" && f.Replacement != "" {
 			res.AddFixe(fix(uri, f))
 		}
+		if f.Suppressed != "" {
+			res.AddSuppression(suppression(f))
+		}
 	}
 	return v210.NewReport().AddRun(run), nil
+}
+
+// suppression marks a suppressed finding. The ruleset suppresses it, not a
+// comment in the source, so the kind is "external" (ADR-0020).
+func suppression(f engine.Finding) *v210.Suppression {
+	assert.True(f.Suppressed != "", "the finding is suppressed")
+	assert.True(f.RuleID != "", "the finding has a rule")
+	return v210.NewSuppression().
+		WithKind("external").
+		WithStatus("accepted").
+		WithJustification(f.Suppressed + " (ADR-0020)")
 }
 
 // region is the span of a finding. The end column is the column after the

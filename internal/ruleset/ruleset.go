@@ -67,10 +67,19 @@ type Rule struct {
 	Params   Params `json:"params"`
 }
 
+// LegalText selects the legal text of a scan (ADR-0020). With Suppress,
+// lexiscope suppresses the findings of legal text. Each phrase marks legal
+// text.
+type LegalText struct {
+	Suppress bool            `json:"suppress"`
+	Phrases  map[string]bool `json:"phrases"`
+}
+
 // Ruleset is a resolved ruleset.
 type Ruleset struct {
 	Name        string             `json:"name"`
 	Description string             `json:"description"`
+	LegalText   LegalText          `json:"legal_text"`
 	Lexicon     map[string]Concept `json:"lexicon"`
 	Vocabulary  map[string]bool    `json:"vocabulary"`
 	// Misspellings maps each known misspelling to its correct word.

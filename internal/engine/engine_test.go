@@ -44,11 +44,11 @@ func brief(fs []Finding) []string {
 
 func check(t *testing.T, e *Engine, path, src string) []string {
 	t.Helper()
-	fs, err := e.Check(path, []byte(src))
+	r, err := e.Check(path, []byte(src))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return brief(fs)
+	return brief(r.Findings)
 }
 
 func TestExtendedRules(t *testing.T) {
@@ -90,10 +90,11 @@ func TestPositions(t *testing.T) {
 	if want := []string{"3:10 STE-100-04 should"}; !slices.Equal(got, want) {
 		t.Fatalf("findings = %q, want %q", got, want)
 	}
-	fs, err := e.Check("x.md", []byte("A line that\nwill wrap.\n"))
+	r, err := e.Check("x.md", []byte("A line that\nwill wrap.\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	fs := r.Findings
 	if len(fs) != 1 || fs[0].Line != 2 || fs[0].Column != 1 || fs[0].EndLine != 2 || fs[0].EndColumn != 5 || fs[0].BlockLine != 1 {
 		t.Fatalf("finding = %+v", fs)
 	}
@@ -104,10 +105,11 @@ func TestPositions(t *testing.T) {
 
 func TestMessages(t *testing.T) {
 	e := engineFor(t, ruleset.Options{})
-	fs, err := e.Check("x.md", []byte("1. "+strings.Repeat("go ", 21)+"\n"))
+	r, err := e.Check("x.md", []byte("1. "+strings.Repeat("go ", 21)+"\n"))
 	if err != nil {
 		t.Fatal(err)
 	}
+	fs := r.Findings
 	if len(fs) != 1 || fs[0].Message != "The step has 21 words. Use 20 words or fewer." || fs[0].Severity != "error" {
 		t.Fatalf("findings = %+v", fs)
 	}
@@ -375,7 +377,8 @@ func TestMisspellings(t *testing.T) {
 	if got := check(t, e, "x.go", goSrc); !slices.Equal(got, []string{"3:8 SPELL-01 paramter>parameter"}) {
 		t.Fatalf("go findings = %q", got)
 	}
-	fs, err := e.Check("x.md", []byte("It occured.\n"))
+	r, err := e.Check("x.md", []byte("It occured.\n"))
+	fs := r.Findings
 	if err != nil || len(fs) != 1 || fs[0].Message != `"occured" is a misspelling. Use "occurred".` {
 		t.Fatalf("findings = %+v, err = %v", fs, err)
 	}

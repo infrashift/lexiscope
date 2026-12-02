@@ -29,6 +29,8 @@ type ScanOptions struct {
 	Output       string   // "-" is stdout
 	Excludes     []string // path.Match patterns of paths to skip
 	FailOn       string   // the least severe finding that gives exit status 1
+	// ShowSuppressed shows the suppressed findings in the text report.
+	ShowSuppressed bool
 }
 
 // scanFlags holds the raw flag values of lexiscope scan.
@@ -36,6 +38,7 @@ type scanFlags struct {
 	rules                                rulesetFlags
 	format, sarifVersion, output, failOn string
 	excludes                             []string
+	showSuppressed                       bool
 }
 
 func newScanCmd() *cobra.Command {
@@ -61,13 +64,18 @@ func (f *scanFlags) register(fl *pflag.FlagSet) {
 	fl.StringVarP(&f.output, "output", "o", "-", "report file; - is stdout")
 	fl.StringArrayVar(&f.excludes, "exclude", nil, "skip the paths that match this pattern")
 	fl.StringVar(&f.failOn, "fail-on", "error", "exit with status 1 on a finding of this severity or higher: error, warning or note")
+	fl.BoolVar(&f.showSuppressed, "show-suppressed", false,
+		"show the suppressed findings of legal text in the text report. In Markdown, legal text runs to the next heading, so keep other text out of a legal section")
 }
 
 // options checks the flag values and returns the scan options.
 func (f *scanFlags) options(sarifVersionSet bool, args []string) (ScanOptions, error) {
 	assert.True(f != nil, "the flags exist")
 	assert.True(len(args) <= maxArgs, "the command line is bounded")
-	o := ScanOptions{Paths: args, Format: f.format, SARIFVersion: f.sarifVersion, Output: f.output, Excludes: f.excludes, FailOn: f.failOn}
+	o := ScanOptions{
+		Paths: args, Format: f.format, SARIFVersion: f.sarifVersion, Output: f.output,
+		Excludes: f.excludes, FailOn: f.failOn, ShowSuppressed: f.showSuppressed,
+	}
 	if len(o.Paths) == 0 {
 		o.Paths = []string{"."}
 	}
@@ -84,6 +92,9 @@ func (f *scanFlags) options(sarifVersionSet bool, args []string) (ScanOptions, e
 	}
 	if o.Output == "" {
 		return ScanOptions{}, errors.New("--output: the value is empty; use - for stdout")
+	}
+	if o.ShowSuppressed && o.Format != "text" {
+		return ScanOptions{}, errors.New("--show-suppressed needs --format text; the JSON and SARIF reports hold each suppressed finding")
 	}
 	return o, nil
 }

@@ -25,12 +25,17 @@ type Block struct {
 	Bullet   bool // the block starts with "- ", "* " or "+ "
 	Line     int  // the 1-based first line: the line that the oracle reports
 	Text     Text // the text after cleanup, without the list marker
+	// Unit is the comment of a source file, or the section of a Markdown
+	// file. Section 0 comes before the first heading. The engine marks legal
+	// text by unit (ADR-0020).
+	Unit int
 }
 
 // proseLine is one line of prose. It has a 1-based number, its text without
 // white space at the ends, and the offset of the first byte of that text. A
 // paragraph does not cross a change of group: each source comment has its
-// own group, and all Markdown lines have group 0.
+// own group, and each Markdown section has its own group. A heading line
+// separates two sections, so a Markdown group does not split a paragraph.
 type proseLine struct {
 	num   int
 	text  string
@@ -82,7 +87,7 @@ func paragraphs(lines []proseLine, comment bool) ([]Block, error) {
 			para = para[:0]
 		}
 		trimmed := strings.TrimLeft(pl.text, "> ")
-		para = append(para, proseLine{num: pl.num, text: trimmed, off: pl.off + int32(len(pl.text)-len(trimmed))})
+		para = append(para, proseLine{num: pl.num, text: trimmed, off: pl.off + int32(len(pl.text)-len(trimmed)), group: pl.group})
 	}
 	if len(para) > 0 {
 		blocks = append(blocks, paragraph(para, comment))
@@ -105,7 +110,7 @@ func paragraph(para []proseLine, comment bool) Block {
 		raw.add(pl.text, pl.off, false)
 	}
 	b := Block{
-		Kind: Paragraph, Comment: comment, Line: para[0].num,
+		Kind: Paragraph, Comment: comment, Line: para[0].num, Unit: para[0].group,
 		Numbered: stepRE.Match(raw.B), Bullet: bulletRE.Match(raw.B),
 	}
 	b.Text = clean(raw).ReplaceAll(markerRE, "")

@@ -64,6 +64,7 @@ func TestUsageErrors(t *testing.T) {
 		{[]string{"scan", "--ruleset", ""}, "--ruleset: give a ruleset name"},
 		{[]string{"scan", "--output", ""}, "--output: the value is empty"},
 		{[]string{"scan", "--fail-on", "info"}, `--fail-on: "info" is not one of error, warning, note`},
+		{[]string{"scan", "--show-suppressed", "--format", "json"}, "--show-suppressed needs --format text"},
 		{[]string{"rules", "inspect"}, "accepts 1 arg(s)"},
 	}
 	for _, c := range cases {
@@ -232,6 +233,33 @@ func TestRulesList(t *testing.T) {
 	}
 }
 
+// TestScanLegalText checks that the findings of legal text do not fail a
+// scan, and that the summary counts them (ADR-0020).
+func TestScanLegalText(t *testing.T) {
+	dir := t.TempDir()
+	license := "Copyright (c) 2026 Example\n\nThe software will be provided.\n"
+	if err := os.WriteFile(filepath.Join(dir, "LICENSE.md"), []byte(license), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(dir)
+	code, out, errOut := runLexis(t, "scan", "--fail-on", "note")
+	want := "lexiscope: 0 error(s), 0 warning(s), 0 note(s) in 1 file(s), ruleset ste-100; legal text: 2 finding(s) suppressed in 2 block(s)\n"
+	if code != ExitOK || out != want || errOut != "" {
+		t.Fatalf("scan = %d\n%s\nwant\n%s\nstderr %q", code, out, want, errOut)
+	}
+	code, out, _ = runLexis(t, "scan", "--show-suppressed")
+	if code != ExitOK || strings.Count(out, " (suppressed: legal text)\n") != 2 {
+		t.Fatalf("scan --show-suppressed = %d\n%s", code, out)
+	}
+	if err := os.WriteFile("check.cue", []byte("legal_text: suppress: false\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	code, out, _ = runLexis(t, "scan", "-r", "ste-100", "-r", "check.cue", "LICENSE.md")
+	if code != ExitFindings || strings.Contains(out, "legal text") {
+		t.Fatalf("scan with suppress false = %d\n%s", code, out)
+	}
+}
+
 func TestRulesInspect(t *testing.T) {
 	code, out, errOut := runLexis(t, "rules", "inspect", "ste-100")
 	if code != ExitOK || errOut != "" {
@@ -244,6 +272,7 @@ func TestRulesInspect(t *testing.T) {
 		"utilize -> use",
 		"  verify: not validate, confirm, ensure; nouns verification, validation, confirmation\n",
 		"\nvocabulary: 0 terms\n",
+		"\nlegal text: suppress its findings; 11 phrases\n  Licensed under the Apache License\n",
 	} {
 		if !strings.Contains(out, want) {
 			t.Errorf("output has no %q", want)

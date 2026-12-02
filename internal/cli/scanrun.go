@@ -41,11 +41,11 @@ func (f *scanFlags) run(cmd *cobra.Command, args []string) error {
 	if err != nil {
 		return err
 	}
-	findings, err := checkFiles(e, files)
+	findings, legalBlocks, err := checkFiles(e, files)
 	if err != nil {
 		return err
 	}
-	s := report.Summarize(rs.Name, len(files), findings)
+	s := report.Summarize(rs.Name, len(files), legalBlocks, findings)
 	if err := writeReport(cmd.OutOrStdout(), opts, rs, findings, s); err != nil {
 		return err
 	}
@@ -69,30 +69,33 @@ func failed(s report.Summary, failOn string) bool {
 	return s.Errors+s.Warnings+s.Notes > 0
 }
 
-// checkFiles reads and checks each file.
-func checkFiles(e *engine.Engine, files []string) ([]engine.Finding, error) {
+// checkFiles reads and checks each file. It returns each finding, the
+// suppressed findings too, and the count of the blocks of legal text.
+func checkFiles(e *engine.Engine, files []string) ([]engine.Finding, int, error) {
 	assert.True(e != nil, "the engine exists")
 	assert.True(len(files) <= engine.MaxFiles, "the file count is bounded")
 	var all []engine.Finding
+	legal := 0
 	for _, p := range files {
 		info, err := os.Stat(p)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
 		if info.Size() > parser.MaxFileBytes {
-			return nil, fmt.Errorf("%s: %d bytes, more than %d", p, info.Size(), parser.MaxFileBytes)
+			return nil, 0, fmt.Errorf("%s: %d bytes, more than %d", p, info.Size(), parser.MaxFileBytes)
 		}
 		src, err := os.ReadFile(p)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
-		fs, err := e.Check(p, src)
+		r, err := e.Check(p, src)
 		if err != nil {
-			return nil, err
+			return nil, 0, err
 		}
-		all = append(all, fs...)
+		all = append(all, r.Findings...)
+		legal += r.LegalBlocks
 	}
-	return all, nil
+	return all, legal, nil
 }
 
 // writeReport writes the report to stdout, or to the --output file. A
@@ -130,7 +133,7 @@ func render(out *output.Writer, opts ScanOptions, rs *ruleset.Ruleset, findings 
 			return err
 		}
 	default:
-		report.Text(out, findings, s)
+		report.Text(out, findings, s, opts.ShowSuppressed)
 	}
 	return out.Err()
 }

@@ -28,6 +28,7 @@ type mdState struct {
 	comment  bool // inside a multi-line HTML comment
 	prose    []proseLine
 	headings []Block
+	section  int // the count of headings so far: the group of a prose line
 }
 
 // Markdown returns the blocks of a Markdown or MDX file. name selects the
@@ -97,7 +98,7 @@ func (st *mdState) scan(i int) {
 			return
 		}
 	}
-	st.prose = append(st.prose, proseLine{num: i + 1, text: s, off: off})
+	st.prose = append(st.prose, proseLine{num: i + 1, text: s, off: off, group: st.section})
 }
 
 // skipFenceOrComment tracks fenced code and multi-line HTML comments. It
@@ -134,5 +135,6 @@ func (st *mdState) addHeading(num int, s string, off int32) {
 	start := off + int32(len(s)-len(text)) + int32(strings.Index(text, trimmed))
 	var t Text
 	t.add(trimmed, start, false)
-	st.headings = append(st.headings, Block{Kind: Heading, Line: num, Text: clean(t)})
+	st.section++
+	st.headings = append(st.headings, Block{Kind: Heading, Line: num, Text: clean(t), Unit: st.section})
 }

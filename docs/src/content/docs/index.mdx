@@ -16,8 +16,8 @@ hero:
 
 import { Aside, Card, CardGrid } from '@astrojs/starlight/components';
 
-<Aside type="tip" title="lexiscope v0.3.0">
-The [v0.3.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.3.0) adds the `spelling` ruleset. It has static Linux binaries for amd64 and arm64.
+<Aside type="tip" title="lexiscope v0.4.0">
+The [v0.4.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.4.0) suppresses the findings of legal text and counts them. It has static Linux binaries for amd64 and arm64, with the license and the third-party notices.
 The [install steps](start-here/getting-started/) tell how to install them.
 </Aside>
 
@@ -28,6 +28,7 @@ The [install steps](start-here/getting-started/) tell how to install them.
 	</Card>
 	<Card title="Prose and comments" icon="document">
 		lexiscope reads Markdown files. It also reads the comments of Go, Zig, Python, C, C++, Rust and C# files with ztree.
+		It suppresses the findings of license headers and license files, and counts them.
 	</Card>
 	<Card title="SARIF output" icon="list-format">
 		lexiscope writes SARIF 2.1.0 and 2.2 reports for code scanning tools. It also writes text and JSON.

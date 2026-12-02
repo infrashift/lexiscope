@@ -33,11 +33,21 @@ type Finding struct {
 	Message     string `json:"message"`
 	Term        string `json:"term,omitempty"`
 	Replacement string `json:"replacement,omitempty"`
+	// Suppressed is the reason of a suppressed finding, for example
+	// LegalText. A suppressed finding does not count for --fail-on.
+	Suppressed string `json:"suppressed,omitempty"`
 	// BlockLine is the first line of the block: the line that the oracle
 	// reports. Detail is the matched text or the word count, as the oracle
 	// reports it. The parity test compares both.
 	BlockLine int    `json:"-"`
 	Detail    string `json:"-"`
+}
+
+// Result is the check of one file: each finding, the suppressed findings
+// too, and the count of the blocks of legal text.
+type Result struct {
+	Findings    []Finding
+	LegalBlocks int
 }
 
 // compiled is a rule with its term lists in match order.
@@ -54,8 +64,12 @@ type Engine struct {
 	rules        []compiled
 	vocabulary   map[string]bool
 	misspellings map[string]string // lower-case keys, as the schema requires
-	stepNumbered bool
-	stepBullet   bool
+	// suppressLegal suppresses the findings of legal text, and
+	// legalPhrases mark it (ADR-0020).
+	suppressLegal bool
+	legalPhrases  []string
+	stepNumbered  bool
+	stepBullet    bool
 }
 
 // New compiles the active rules of rs.
@@ -63,7 +77,10 @@ func New(rs *ruleset.Ruleset) (*Engine, error) {
 	assert.True(rs != nil, "the ruleset exists")
 	assert.True(len(rs.Rules) <= ruleset.MaxRules, "the rule count is bounded")
 	assert.True(len(rs.Misspellings) <= ruleset.MaxTerms, "the misspellings are bounded")
-	e := &Engine{vocabulary: lowerSet(rs.Vocabulary), misspellings: rs.Misspellings}
+	e := &Engine{
+		vocabulary: lowerSet(rs.Vocabulary), misspellings: rs.Misspellings,
+		suppressLegal: rs.LegalText.Suppress, legalPhrases: sortedTerms(rs.LegalText.Phrases),
+	}
 	for _, r := range rs.Active() {
 		c := compiled{rule: r, suffixes: sortedTerms(r.Params.Suffixes)}
 		switch r.Check {
@@ -105,32 +122,42 @@ func markers(r ruleset.Rule) []string {
 }
 
 // Check returns the findings of one file in order of position. A file that
-// is neither Markdown nor a known source file has no findings.
-func (e *Engine) Check(path string, src []byte) ([]Finding, error) {
+// is neither Markdown nor a known source file has no findings. Check
+// suppresses each finding of legal text, unless the ruleset reports it
+// (ADR-0020).
+func (e *Engine) Check(path string, src []byte) (Result, error) {
 	assert.True(e != nil, "the engine exists")
 	assert.True(path != "", "the file has a path")
 	blocks, err := extract(path, src)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
+		return Result{}, fmt.Errorf("%s: %w", path, err)
 	}
 	lines, err := parser.NewLines(src)
 	if err != nil {
-		return nil, fmt.Errorf("%s: %w", path, err)
+		return Result{}, fmt.Errorf("%s: %w", path, err)
 	}
-	var out []Finding
-	for _, b := range blocks {
+	legal := e.legalBlocks(path, blocks)
+	var r Result
+	for k, b := range blocks {
 		if len(b.Text.B) == 0 {
 			continue
 		}
 		bc := &blockCheck{path: path, lines: lines, block: b, vocabulary: e.vocabulary, misspellings: e.misspellings}
-		for k := range e.rules {
-			if e.applies(&e.rules[k].rule, &b) {
-				out = append(out, bc.run(&e.rules[k])...)
+		start := len(r.Findings)
+		for j := range e.rules {
+			if e.applies(&e.rules[j].rule, &b) {
+				r.Findings = append(r.Findings, bc.run(&e.rules[j])...)
+			}
+		}
+		if legal[k] {
+			r.LegalBlocks++
+			for j := start; j < len(r.Findings); j++ {
+				r.Findings[j].Suppressed = LegalText
 			}
 		}
 	}
-	slices.SortStableFunc(out, compareFindings) // nasa-lint: allow(R9) slices takes a comparison function.
-	return out, nil
+	slices.SortStableFunc(r.Findings, compareFindings) // nasa-lint: allow(R9) slices takes a comparison function.
+	return r, nil
 }
 
 // extract selects the extractor by the file extension.
