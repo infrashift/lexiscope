@@ -45,6 +45,10 @@ The list holds 4,096 common misspellings from the word list of the [typos](https
 
 To add a misspelling or to keep a word of the list, see [Write a ruleset](../../guides/rulesets/#check-the-spelling).
 
+## Legal text
+
+Each rule of each ruleset checks legal text: license files, license headers and copyright notices. lexiscope marks each finding there as suppressed. A suppressed finding does not change the exit status, and the summary line counts it. In Markdown, legal text runs from a legal phrase to the next heading, so keep project text out of a legal section. See [Legal text](../../guides/rulesets/#legal-text).
+
 ## Power of 10 rules for the lexiscope source
 
 ADR-0003 in the wiki adapts the NASA Power of 10 rules to Go. `cmd/nasa-lint` is the Go port of `scripts/nasa-lint.py`. `zmake lint` runs it. The port checks these rules:

@@ -13,12 +13,22 @@ sidebar:
 |---|---|---|
 | `name` | string | The name of the ruleset. A load without a name gets the names of its sources, for example `spelling`. |
 | `description` | string | Optional. |
+| `legal_text` | `#LegalText` | The legal text setting. The schema gives its value, so a ruleset does not have to set it. |
 | `lexicon` | map of `#Concept` | One approved term for each concept. |
 | `vocabulary` | set of terms | Approved technical terms. STE-100-06 and STE-100-07 do not report them. |
 | `misspellings` | map from a word to a word | Known misspellings and their correct words. Each key is one lower-case word. The `misspellings` check reports each key. |
 | `rules` | map of `#Rule` | The rules, with the rule ID as the key. |
 
 A set of terms is a CUE struct with `true` values: `{okfw: true}`. A file adds a term to a set. It can not remove a term.
+
+## `#LegalText`
+
+| Field | Type | Meaning |
+|---|---|---|
+| `suppress` | bool | `true` by default: each finding of legal text is suppressed. Set `false` to report the findings of legal text. |
+| `phrases` | set of terms | The legal phrases. The schema holds the built-in phrases. A file can add a phrase. It can not remove a phrase. |
+
+Legal text is a license file, or a source comment or a Markdown paragraph with a phrase or a copyright notice. In Markdown, each paragraph after a legal paragraph is legal text up to the next heading. Keep project text out of a legal section. [Legal text](../../guides/rulesets/#legal-text) in the rulesets guide tells more.
 
 ## `#Concept`
 

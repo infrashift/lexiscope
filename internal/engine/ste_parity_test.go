@@ -107,11 +107,13 @@ func lexisKeys(t *testing.T, e *Engine, dir string, files []string) []string {
 		if err != nil {
 			t.Fatal(err)
 		}
-		fs, err := e.Check(rel, src)
+		// The oracle has no rule for legal text, so the keys hold the
+		// suppressed findings too (ADR-0020).
+		r, err := e.Check(rel, src)
 		if err != nil {
 			t.Fatal(err)
 		}
-		for _, f := range fs {
+		for _, f := range r.Findings {
 			detail := f.Detail
 			if f.RuleID == "STE-100-03" || f.RuleID == "STE-100-04" {
 				detail = pyRepr(detail)

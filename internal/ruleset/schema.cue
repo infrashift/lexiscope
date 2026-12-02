@@ -61,9 +61,32 @@
 	nominalizations: [...string]
 }
 
+// Legal text: license headers, copyright notices and license files
+// (ADR-0020). A project can not change legal text, so lexiscope suppresses
+// its findings by default. A phrase marks a source comment or a Markdown
+// paragraph as legal text. A user file adds a phrase. It can not remove a
+// built-in phrase.
+#LegalText: {
+	suppress: *true | bool
+	phrases:  #Terms & {
+		"SPDX-License-Identifier":                                                     true
+		"SPDX-FileCopyrightText":                                                      true
+		"Licensed under the Apache License":                                           true
+		"Permission is hereby granted, free of charge":                                true
+		"The above copyright notice and this permission notice":                       true
+		"Redistribution and use in source and binary forms":                           true
+		"This program is free software":                                               true
+		"This library is free software":                                               true
+		"This Source Code Form is subject to the terms of the Mozilla Public License": true
+		"THE SOFTWARE IS PROVIDED":                                                    true
+		"WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND":                                true
+	}
+}
+
 #Ruleset: {
 	name:        string & !=""
 	description?: string
+	legal_text:  #LegalText
 	lexicon: [string]: #Concept
 	// Approved technical terms. The extended rules do not report them.
 	vocabulary: #Terms

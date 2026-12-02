@@ -45,3 +45,5 @@ These look like defects, but lexiscope copies them, so the core rules keep parit
 ## Test
 
 `internal/engine/ste_parity_test.go` runs the unchanged oracle and lexiscope on the fixtures and on each document of the repository. It also runs a copy of the oracle with a word limit of 15. It compares the findings as multisets, in both directions.
+
+The oracle has no rule for legal text. lexiscope suppresses the findings of legal text, but it does not remove them ([ADR-0020](/decisions/adr-0020-lexiscope-suppresses-the-findings-of-legal-text-by-default--01a2357f0772.md)). So the parity test compares the oracle with the reported findings and the suppressed findings together. Legal text is not a difference, and it has no row in the table. The fixture `violations/t_legal.md` has MIT text under a heading, and `TestLegalFixture` proves that lexiscope suppresses the findings of that section only.

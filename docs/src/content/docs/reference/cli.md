@@ -60,6 +60,7 @@ A path can be a file or a directory. In a directory, lexiscope checks each file 
 | `--output`, `-o` | `-` | The report file. `-` is stdout. |
 | `--exclude` | none | Skip each path that matches the pattern. Repeat the flag for each pattern. |
 | `--fail-on` | `error` | The lowest severity that gives exit status 1: `error`, `warning` or `note`. |
+| `--show-suppressed` | off | Show the suppressed findings of legal text in the text report. Each one ends with `(suppressed: legal text)`. It needs `--format text`. |
 
 An exclude pattern uses the syntax of Go's `path.Match`. It matches a path, each parent directory of the path, or the base name. For example, `--exclude .okfw/daily` skips the directory and its files, and `--exclude index.md` skips each file with that name.
 
@@ -70,7 +71,15 @@ docs/guide.md:12:9: error: STE-100-04: Do not use "will".
 lexiscope: 1 error(s), 0 warning(s), 0 note(s) in 14 file(s), ruleset ste-100
 ```
 
-The line and the column start at 1. The column counts UTF-16 code units, as SARIF does. The JSON report has a `summary` object and a `findings` list with the same fields. [Write a SARIF report](../../guides/sarif/) tells what a SARIF report holds.
+When the scan finds legal text, the summary line also counts the suppressed findings and the blocks of legal text:
+
+```text
+lexiscope: 0 error(s), 0 warning(s), 0 note(s) in 2 file(s), ruleset ste-100; legal text: 18 finding(s) suppressed in 7 block(s)
+```
+
+A suppressed finding does not count for `--fail-on`. [Legal text](../../guides/rulesets/#legal-text) tells which text is legal text.
+
+The line and the column start at 1. The column counts UTF-16 code units, as SARIF does. The JSON report has a `summary` object, a `findings` list and a `suppressed` list. The `findings` list holds the findings that count. The `suppressed` list holds the suppressed findings, each with `"suppressed": "legal text"`. The summary has the counts `suppressed` and `legal_blocks`. [Write a SARIF report](../../guides/sarif/) tells what a SARIF report holds.
 
 A rule ID has capital letters, digits and hyphens, for example `STE-100-01` or `DOC-CUSTOM-01`. A parameter name has lowercase letters, digits and underscores. lexiscope rejects a rule that `--enable-rule` and `--omit-rule` both name.
 

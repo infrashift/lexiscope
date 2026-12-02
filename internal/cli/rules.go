@@ -31,7 +31,7 @@ func newRulesCmd() *cobra.Command {
 	lf.register(list.Flags())
 	inspect := &cobra.Command{
 		Use:   "inspect <ruleset>",
-		Short: "Show each rule, its parameters, the lexicon, the vocabulary and the misspellings of a ruleset",
+		Short: "Show each rule, its parameters, the lexicon, the vocabulary, the misspellings and the legal text setting of a ruleset",
 		Args:  cobra.ExactArgs(1),
 		RunE:  runRulesInspect, // nasa-lint: allow(R9) cobra calls the command through RunE.
 	}
@@ -113,7 +113,23 @@ func runRulesInspect(cmd *cobra.Command, args []string) error {
 	}
 	writeLexicon(out, rs)
 	writeMisspellings(out, rs)
+	writeLegalText(out, rs)
 	return out.Err()
+}
+
+// writeLegalText writes the legal text setting and its phrases in sorted
+// order (ADR-0020).
+func writeLegalText(out *output.Writer, rs *ruleset.Ruleset) {
+	assert.True(out != nil, "the writer exists")
+	assert.True(len(rs.LegalText.Phrases) <= ruleset.MaxTerms, "the phrases are bounded")
+	mode := "report its findings"
+	if rs.LegalText.Suppress {
+		mode = "suppress its findings"
+	}
+	out.Printf("\nlegal text: %s; %d phrases\n", mode, len(rs.LegalText.Phrases))
+	for _, p := range slices.Sorted(maps.Keys(rs.LegalText.Phrases)) {
+		out.Printf("  %s\n", p)
+	}
 }
 
 // writeMisspellings writes each misspelling and its correct word in sorted

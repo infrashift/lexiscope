@@ -11,6 +11,7 @@ Documentation: <https://infrashift.github.io/lexiscope/>
 - **Rules in CUE.** Each ruleset is a CUE file. A user file can add a rule, turn off a rule or change a limit.
 - **Spelling.** The `spelling` ruleset reports 4,096 common misspellings from a CUE list, with the correct word for each.
 - **Prose and comments.** lexiscope reads Markdown files. It also reads the comments of Go, Zig, Python, C, C++, Rust and C# files with [ztree](https://github.com/infrashift/ztree).
+- **Legal text.** A project can not change a license header, a copyright notice or a license file. lexiscope suppresses their findings and counts them in the summary. In Markdown, keep project text out of a legal section: lexiscope suppresses the text after a legal phrase up to the next heading.
 - **SARIF output.** lexiscope writes SARIF 2.1.0 and 2.2 reports for code scanning tools. It also writes text and JSON.
 - **Strict code rules.** The Go source follows the NASA Power of 10 rules. The documentation follows ASD-STE100.
 
@@ -42,7 +43,7 @@ A scan runs SPELL-01 only with `--ruleset spelling`, for example `lexiscope scan
 
 ## Install
 
-The [v0.3.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.3.0) has static Linux binaries:
+The [v0.4.0 release](https://github.com/infrashift/lexiscope/releases/tag/v0.4.0) has static Linux binaries:
 
 | File | Platform |
 |---|---|
@@ -63,8 +64,8 @@ The release has no test of the arm64 binary on an arm64 host. Build lexiscope fr
 These commands install the amd64 binary into `~/.local/bin`:
 
 ```sh
-curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.3.0/lexiscope-linux-amd64
-curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.3.0/lexiscope-SHA256SUMS
+curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.4.0/lexiscope-linux-amd64
+curl -LO https://github.com/infrashift/lexiscope/releases/download/v0.4.0/lexiscope-SHA256SUMS
 sha256sum -c --ignore-missing lexiscope-SHA256SUMS
 install -m 755 lexiscope-linux-amd64 ~/.local/bin/lexiscope
 ln -s lexiscope ~/.local/bin/lexis

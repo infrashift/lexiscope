@@ -32,9 +32,9 @@ lexiscope is a documentation linter in Go. It checks Markdown files and source c
 | `internal/ruleset` | The CUE schema (`schema.cue`), the loader, the sources and the CLI changes. `lexiscope rules list` and `lexiscope rules inspect` print its result. | 3 |
 | `rules/ste100` | The CUE source of the `ste-100` ruleset, embedded in the binary. | 3 |
 | `rules/spelling` | The CUE source of the `spelling` ruleset: SPELL-01 and the list of misspellings, embedded in the binary ([ADR-0017](/decisions/adr-0017-a-spelling-ruleset-finds-misspellings-from-a-word-list-in-cue--01a234e0cfa6.md)). | 12 |
-| `internal/parser` | The Markdown extractor (the line rules of the oracle) and the comment extractor (ztree). Each block keeps the source offset of each byte. | 4 |
-| `internal/engine` | The sentence split, the word count, the term matcher, the ten checks, the file walk and the parity test. The `misspellings` check looks up each word in a map. | 4, 12 |
-| `internal/report` | The text and JSON reports (Phase 4), and the SARIF 2.1.0 and 2.2 reports (Phase 5). | 4, 5 |
+| `internal/parser` | The Markdown extractor (the line rules of the oracle) and the comment extractor (ztree). Each block keeps the source offset of each byte, and the number of its unit: its comment or its Markdown section. | 4, 13 |
+| `internal/engine` | The sentence split, the word count, the term matcher, the ten checks, the file walk and the parity test. The `misspellings` check looks up each word in a map. `legal.go` marks the blocks of legal text, and `Check` marks their findings as suppressed ([ADR-0020](/decisions/adr-0020-lexiscope-suppresses-the-findings-of-legal-text-by-default--01a2357f0772.md)). | 4, 12, 13 |
+| `internal/report` | The text and JSON reports (Phase 4), and the SARIF 2.1.0 and 2.2 reports (Phase 5). The severity counts leave out the suppressed findings. The summary counts them, and SARIF marks them with `suppressions`. | 4, 5, 13 |
 
 ## Boundaries
 - **CUE:** `cuelang.org/go` loads and unifies the rulesets ([ADR-0004](/decisions/adr-0004-cue-rulesets-and-one-lexicon-as-the-source-of-the-substitution-rules--01a1ed42b872.md)).

@@ -32,6 +32,7 @@ Each report has one run.
 - `tool.driver.rules` holds the active rules of the resolved ruleset only. Each rule has its ID, its title as `shortDescription`, its severity as `defaultConfiguration.level`, and a `helpUri` to the [rules reference](../../reference/rules/).
 - Each result has `ruleId`, `ruleIndex`, `level` and the message.
 - The location of each result has a relative `artifactLocation.uri` and a region: `startLine`, `startColumn`, `endLine` and `endColumn`.
+- A result in legal text has a `suppressions` entry with the kind `external`, the status `accepted` and the `justification` text `legal text (ADR-0020)`. GitHub code scanning does not show a suppressed result as an alert. [Legal text](../rulesets/#legal-text) tells which text is legal text.
 - A STE-100-05 result has a fix. The fix replaces the term with the approved term. The replacement keeps a capital first letter, so `Utilize` becomes `Use`.
 - `columnKind` is `utf16CodeUnits`. `endColumn` is the column after the last character of the finding.
 - `newlineSequences` holds `\r\n`, `\n` and `\r`, because lexiscope counts a lone `\r` as a line break.

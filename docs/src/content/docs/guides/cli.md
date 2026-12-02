@@ -37,6 +37,8 @@ Write a SARIF report for a code scanning tool. [Write a SARIF report](../sarif/)
 bin/lexiscope scan --format sarif -o lexiscope.sarif docs/
 ```
 
+lexiscope does not report the findings of legal text, for example a license header or `LICENSE.md`. It counts them in the summary line. Add `--show-suppressed` to see them. [Legal text](../rulesets/#legal-text) tells more.
+
 Skip generated files with `--exclude`:
 
 ```sh

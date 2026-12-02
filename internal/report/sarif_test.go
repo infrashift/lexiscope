@@ -38,11 +38,11 @@ func scan(t *testing.T, text string) (*ruleset.Ruleset, []engine.Finding, string
 	if err != nil {
 		t.Fatal(err)
 	}
-	fs, err := e.Check(p, []byte(text))
+	r, err := e.Check(p, []byte(text))
 	if err != nil {
 		t.Fatal(err)
 	}
-	return rs, fs, root
+	return rs, r.Findings, root
 }
 
 // sarifDoc is the part of a SARIF log that the tests read.

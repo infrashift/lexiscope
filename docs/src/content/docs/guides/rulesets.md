@@ -88,6 +88,48 @@ rules: "SPELL-01": params: exceptions: {tilda: true}
 
 A user file can add entries, but it can not remove an entry of the built-in list. Use an exception for a word of the list.
 
+## Legal text
+
+A license header, a copyright notice and a license file are legal text. Only a legal authority can change their words, so lexiscope does not report their findings. lexiscope checks legal text, then marks each finding there as suppressed. A suppressed finding does not change the exit status. The summary line counts the suppressed findings:
+
+```text
+lexiscope: 0 error(s), 0 warning(s), 0 note(s) in 2 file(s), ruleset ste-100; legal text: 18 finding(s) suppressed in 7 block(s)
+```
+
+lexiscope finds legal text in three places:
+
+- **License files.** Each block of a file with the base name `LICENSE`, `LICENCE`, `COPYING`, `NOTICE` or `THIRD-PARTY-NOTICES` is legal text, with or without an extension. For example: `LICENSE.md`.
+- **Source comments.** A comment with a legal phrase or a copyright notice is legal text, from its first line to its last line. A comment is a block comment, or line comments on adjacent lines.
+- **Markdown.** A paragraph with a legal phrase or a copyright notice is legal text. Each paragraph after it, up to the next heading, is legal text too.
+
+A copyright notice starts with `Copyright` and a year, `(c)` or `©`. The built-in legal phrases mark the common licenses, for example `SPDX-License-Identifier`, `Licensed under the Apache License` and `Permission is hereby granted, free of charge`. Run `lexiscope rules inspect ste-100` to see each phrase.
+
+:::caution[Keep project text out of a legal section]
+In Markdown, lexiscope suppresses each paragraph after a legal phrase up to the next heading. A paragraph of project text in that section gets no reported findings. Put legal text under its own heading. Write the text of the project before the legal text, or under a new heading.
+:::
+
+In a Go file, put a blank line without `//` between the license header and the package comment. Then the package comment is a separate comment, and lexiscope checks it.
+
+To see the suppressed findings, add `--show-suppressed`. Each suppressed finding ends with `(suppressed: legal text)`:
+
+```sh
+lexiscope scan --show-suppressed docs/
+```
+
+Add a legal phrase, for example the confidential notice of a company. A phrase matches without case and at word boundaries:
+
+```cue
+legal_text: phrases: {"Proprietary and confidential": true}
+```
+
+Report the findings of legal text, for example when you write a license:
+
+```cue
+legal_text: suppress: false
+```
+
+A user file can add a phrase, but it can not remove a built-in phrase.
+
 ## Add a rule
 
 A new rule needs each field of `#Rule`. The ID has capital letters, digits and hyphens:
