@@ -10,6 +10,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/infrashift/lexiscope/rules/spelling"
 )
 
 func load(t *testing.T, o Options) *Ruleset {
@@ -216,7 +218,10 @@ func TestErrors(t *testing.T) {
 		{ste("testdata/bad_syntax.cue"), "testdata/bad_syntax.cue"},
 		{ste("testdata/max_words.cue", "testdata/max_words_16.cue"), "conflicting values 16 and 15"},
 		{ste("testdata/notcue.txt"), "does not end in .cue"},
-		{ste("testdata/missing.cue"), "not a built-in ruleset (ste-100)"},
+		{ste("testdata/missing.cue"), "not a built-in ruleset (ste-100, spelling)"},
+		{Options{Rulesets: []string{"spelling", "testdata/bad_misspelling_key.cue"}}, "field not allowed"},
+		{Options{Rulesets: []string{"spelling", "testdata/bad_misspelling_vocabulary.cue"}}, "conflict.recieve"},
+		{Options{Rulesets: []string{"spelling"}, AllowTerms: []string{"seperate"}}, "conflict.seperate"},
 		{Options{Rulesets: []string{t.TempDir()}}, "the directory has 0 CUE files"},
 		{Options{Rulesets: []string{"testdata/custom"}, Omit: []string{"STE-100-01"}}, "no rule STE-100-01"},
 		{Options{Rulesets: []string{"ste-100"}, Overrides: []Override{{"STE-100-01", "max_words", "many"}}}, "conflicting values"},
@@ -238,7 +243,33 @@ func TestFileSizeLimit(t *testing.T) {
 }
 
 func TestBuiltins(t *testing.T) {
-	if got := Builtins(); !slices.Equal(got, []string{"ste-100"}) {
+	if got := Builtins(); !slices.Equal(got, []string{"ste-100", "spelling"}) {
 		t.Fatalf("Builtins() = %v", got)
+	}
+}
+
+// TestSpelling loads the spelling ruleset alone and with ste-100
+// (ADR-0017).
+func TestSpelling(t *testing.T) {
+	rs := load(t, Options{Rulesets: []string{"spelling"}})
+	r := rs.Rules["SPELL-01"]
+	if rs.Name != "spelling" || len(rs.Rules) != 1 || r.Check != "misspellings" || r.Severity != "warning" || r.Scope != "token" {
+		t.Fatalf("name = %q, rules = %+v", rs.Name, rs.Rules)
+	}
+	if n := len(rs.Misspellings); n == 0 || n > spelling.MaxMisspellings {
+		t.Fatalf("the built-in list has %d entries; it needs 1 to %d", n, spelling.MaxMisspellings)
+	}
+	if got := rs.Misspellings["recieve"]; got != "receive" {
+		t.Fatalf("recieve -> %q", got)
+	}
+	both := load(t, Options{Rulesets: []string{"ste-100", "spelling", "testdata/misspellings.cue"}})
+	if both.Name != "ste-100" || len(both.Rules) != 12 || both.Misspellings["wrogn"] != "wrong" {
+		t.Fatalf("name = %q, %d rules, wrogn -> %q", both.Name, len(both.Rules), both.Misspellings["wrogn"])
+	}
+	if !both.Rules["SPELL-01"].Params.Exceptions["tilda"] || len(both.Misspellings) != len(rs.Misspellings)+1 {
+		t.Fatalf("SPELL-01 = %+v, %d misspellings", both.Rules["SPELL-01"], len(both.Misspellings))
+	}
+	if named := load(t, Options{Rulesets: []string{"spelling", "testdata/custom"}}); named.Name != "house-style" {
+		t.Fatalf("a user file names the ruleset, but the name is %q", named.Name)
 	}
 }

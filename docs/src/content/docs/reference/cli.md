@@ -80,7 +80,7 @@ Lists each rule of the resolved ruleset after each change: its status, its sever
 
 | Flag | Default | Meaning |
 |---|---|---|
-| `--ruleset`, `-r` | `ste-100` | A built-in ruleset name, or one or more CUE files or directories. |
+| `--ruleset`, `-r` | `ste-100` | A built-in ruleset name (`ste-100` or `spelling`), or one or more CUE files or directories. |
 | `--enable-rule` | none | Turn on these rule IDs. |
 | `--omit-rule`, `--disable-rule` | none | Turn off these rule IDs. |
 | `--set` | none | Change a rule parameter: `rule_id.param=value`. |
@@ -101,7 +101,7 @@ STE-100-07  omitted  warning   ambiguous_gerunds             -      Avoid unclea
 lexiscope rules inspect <ruleset>
 ```
 
-Shows each rule with its parameters, then the lexicon and the vocabulary of one ruleset. The argument is a built-in name, a CUE file or a directory.
+Shows each rule with its parameters, then the lexicon, the vocabulary and the misspellings of one ruleset. The argument is a built-in name, a CUE file or a directory.
 
 ## Values of `--set`
 

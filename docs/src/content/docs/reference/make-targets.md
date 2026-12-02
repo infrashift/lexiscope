@@ -19,7 +19,7 @@ The `ZMakefile` and the `Makefile` have the same targets. zmake reads the `ZMake
 | `fmt` | `gofmt -w` on the Go directories | no |
 | `wiki` | `okfw validate --all` and `okfw validate --okf` | yes |
 | `docs-style` | `scripts/ste-check.py` | yes |
-| `self-check` | `bin/lexiscope scan` on the documents and the Go comments of lexiscope, with `vocabulary.cue`. It also writes `lexiscope-self.sarif` and `lexiscope-self-v22.sarif`. Each finding fails it. | yes |
+| `self-check` | `bin/lexiscope scan` on the documents and the Go comments of lexiscope, with the `ste-100` and `spelling` rulesets and `vocabulary.cue`. It also writes `lexiscope-self.sarif` and `lexiscope-self-v22.sarif`. Each finding fails it. | yes |
 | `docs-dev` | Runs this site locally, by default at `http://localhost:4321/lexiscope/` | no |
 | `docs-build` | Builds this site into `docs/dist/` | no |
 

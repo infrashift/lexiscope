@@ -354,3 +354,37 @@ rules: "STE-100-04": params: exceptions: {"will-o'-the-wisp": true}
 		t.Fatalf("findings = %q, want %q", got, want)
 	}
 }
+
+// TestMisspellings checks SPELL-01 in prose, a heading, a step and a Go
+// comment. It skips code names, inline code and an exception, and keeps the
+// capital letter of a word (ADR-0017).
+func TestMisspellings(t *testing.T) {
+	dir := t.TempDir()
+	overlay := filepath.Join(dir, "overlay.cue")
+	src := "misspellings: {wrogn: \"wrong\"}\nrules: \"SPELL-01\": params: exceptions: {tilda: true}\n"
+	if err := os.WriteFile(overlay, []byte(src), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	e := engineFor(t, ruleset.Options{Rulesets: []string{"spelling", overlay}})
+	md := "# Seperate parts\n\nWe recieve the Tilda key. The `recieve` code and recieveData stay.\n\n1. Wrogn input.\n"
+	want := []string{"1:3 SPELL-01 Seperate>Separate", "3:4 SPELL-01 recieve>receive", "5:4 SPELL-01 Wrogn>Wrong"}
+	if got := check(t, e, "x.md", md); !slices.Equal(got, want) {
+		t.Fatalf("markdown findings = %q, want %q", got, want)
+	}
+	goSrc := "package p\n\n// The paramter is optional. recieve_x stays.\nvar x = \"occured\"\n"
+	if got := check(t, e, "x.go", goSrc); !slices.Equal(got, []string{"3:8 SPELL-01 paramter>parameter"}) {
+		t.Fatalf("go findings = %q", got)
+	}
+	fs, err := e.Check("x.md", []byte("It occured.\n"))
+	if err != nil || len(fs) != 1 || fs[0].Message != `"occured" is a misspelling. Use "occurred".` {
+		t.Fatalf("findings = %+v, err = %v", fs, err)
+	}
+}
+
+// TestMisspellingsNeedTheRuleset checks that ste-100 alone has no SPELL-01.
+func TestMisspellingsNeedTheRuleset(t *testing.T) {
+	e := engineFor(t, ruleset.Options{})
+	if got := check(t, e, "x.md", "We recieve it.\n"); len(got) != 0 {
+		t.Fatalf("ste-100 alone reports %q", got)
+	}
+}

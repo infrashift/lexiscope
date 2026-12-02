@@ -27,6 +27,7 @@ const (
 	MaxFiles     = 256 // CUE files in one directory
 	MaxFileBytes = 1 << 20
 	MaxRules     = 1024
+	MaxTerms     = 1 << 16 // entries of the vocabulary or the misspellings
 )
 
 //go:embed schema.cue
@@ -72,7 +73,9 @@ type Ruleset struct {
 	Description string             `json:"description"`
 	Lexicon     map[string]Concept `json:"lexicon"`
 	Vocabulary  map[string]bool    `json:"vocabulary"`
-	Rules       map[string]Rule    `json:"rules"`
+	// Misspellings maps each known misspelling to its correct word.
+	Misspellings map[string]string `json:"misspellings"`
+	Rules        map[string]Rule   `json:"rules"`
 }
 
 // Override is one --set flag: rule_id.param=value. Value is CUE syntax, for
@@ -117,7 +120,7 @@ func Load(o Options) (*Ruleset, error) {
 	if v, err = applyFlags(ctx, v, o); err != nil {
 		return nil, err
 	}
-	return decode(v, sourceNames(srcs))
+	return decode(nameFromSources(v, o.Rulesets), sourceNames(srcs))
 }
 
 // decode validates the unified value and decodes it.
@@ -134,7 +137,26 @@ func decode(v cue.Value, names string) (*Ruleset, error) {
 	if len(rs.Rules) > MaxRules {
 		return nil, fmt.Errorf("ruleset %s: %d rules, more than %d", rs.Name, len(rs.Rules), MaxRules)
 	}
+	if len(rs.Vocabulary) > MaxTerms || len(rs.Misspellings) > MaxTerms {
+		return nil, fmt.Errorf("ruleset %s: more than %d vocabulary terms or misspellings", rs.Name, MaxTerms)
+	}
 	return &rs, nil
+}
+
+// nameFromSources gives a ruleset without a concrete name the names of its
+// sources, for example "spelling" (ADR-0017). A built-in default, such as
+// "ste-100", or a name of a user file stays.
+func nameFromSources(v cue.Value, names []string) cue.Value {
+	assert.True(v.Exists(), "the value exists")
+	assert.True(len(names) > 0, "a load has a source")
+	n := v.LookupPath(cue.ParsePath("name"))
+	if d, ok := n.Default(); ok {
+		n = d
+	}
+	if n.IsConcrete() {
+		return v
+	}
+	return v.FillPath(cue.ParsePath("name"), strings.Join(names, " + "))
 }
 
 // cueError formats the details of a CUE error, one problem on each line.

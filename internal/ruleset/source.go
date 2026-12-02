@@ -10,6 +10,7 @@ import (
 	"cuelang.org/go/cue"
 
 	"github.com/infrashift/lexiscope/internal/assert"
+	"github.com/infrashift/lexiscope/rules/spelling"
 	"github.com/infrashift/lexiscope/rules/ste100"
 )
 
@@ -21,10 +22,26 @@ type source struct {
 
 // Builtins returns the names of the built-in rulesets.
 func Builtins() []string {
-	names := []string{ste100.Name}
-	assert.True(len(names) == 1, "lexiscope has one built-in ruleset")
-	assert.True(names[0] != "", "a built-in ruleset has a name")
+	names := []string{ste100.Name, spelling.Name}
+	assert.True(len(names) == 2, "lexiscope has two built-in rulesets")
+	assert.True(names[0] != "" && names[1] != "", "a built-in ruleset has a name")
 	return names
+}
+
+// builtin returns the sources of a built-in ruleset, or false.
+func builtin(name string) ([]source, bool) {
+	assert.True(name != "", "the name is set")
+	assert.True(len(Builtins()) == 2, "the built-in names exist")
+	switch name {
+	case ste100.Name:
+		return []source{{name: name, data: ste100.Source()}}, true
+	case spelling.Name:
+		return []source{
+			{name: name, data: spelling.Rules()},
+			{name: name + " (misspellings.cue)", data: spelling.List()},
+		}, true
+	}
+	return nil, false
 }
 
 // resolve reads the sources that the names select: a built-in ruleset, a
@@ -34,8 +51,8 @@ func resolve(names []string) ([]source, error) {
 	assert.True(len(names) <= MaxSources, "the source count is bounded")
 	var out []source
 	for _, name := range names {
-		if name == ste100.Name {
-			out = append(out, source{name: name, data: ste100.Source()})
+		if srcs, ok := builtin(name); ok {
+			out = append(out, srcs...)
 			continue
 		}
 		files, err := cueFiles(name)

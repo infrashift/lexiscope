@@ -17,7 +17,7 @@ At the end of a phase, update the wiki in `.okfw/` and the pages of this site. T
 
 ## Writing style
 
-All documentation follows ASD-STE100: the Markdown files, the wiki pages, these pages, the CLI help text and the code comments. `zmake docs-style` checks the Markdown files and the wiki pages. `zmake self-check` runs lexiscope on its own documentation and comments, and each finding fails it. Add a technical term of the project to `vocabulary.cue`. Rewrite other text.
+All documentation follows ASD-STE100: the Markdown files, the wiki pages, these pages, the CLI help text and the code comments. `zmake docs-style` checks the Markdown files and the wiki pages. `zmake self-check` runs lexiscope on its own documentation and comments with the `ste-100` and `spelling` rulesets, and each finding fails it. Add a technical term of the project to `vocabulary.cue`. Rewrite other text.
 
 ## Code rules
 

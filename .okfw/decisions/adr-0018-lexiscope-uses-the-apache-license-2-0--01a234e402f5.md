@@ -14,11 +14,11 @@ description: "The repository gets the Apache License 2.0 in LICENSE, so a user k
 
 **Status:** Accepted
 **Date:** 2026-12-01
-**Source:** User decision on 2026-12-01. ISSUE-012 needs a license before the import of a misspelling list.
+**Source:** User decision on 2026-12-01. [ISSUE-012](/issues/issue-012-find-misspellings-with-a-spelling-ruleset--01a234e0fb36.md) needs a license before the import of a misspelling list.
 
 ## Context
 - The repository had no `LICENSE` file, so a user had no right to copy or change lexiscope.
-- ADR-0017 copies a word list of another project into `rules/spelling/`. The license of that list must fit the license of lexiscope.
+- [ADR-0017](/decisions/adr-0017-a-spelling-ruleset-finds-misspellings-from-a-word-list-in-cue--01a234e0cfa6.md) copies a word list of another project into `rules/spelling/`. The license of that list must fit the license of lexiscope.
 - The Go dependencies use Apache-2.0, BSD, MIT and Unlicense terms. Each of them fits the Apache License 2.0.
 
 ## Decision
